@@ -1,13 +1,15 @@
 import { Image } from 'expo-image';
 import { SymbolView } from 'expo-symbols';
-import { Link } from 'expo-router';
+import { Link, Redirect } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 const navy = '#142D4E';
 const blue = Colors.light.accent;
-const green = '#2E8B57';
+const green = Colors.light.accent;
 const muted = '#66758A';
 
 const features = [
@@ -37,7 +39,10 @@ const features = [
   },
 ] as const;
 
-export default function WelcomeScreen() {
+export function WelcomeScreen() {
+  const styles = useThemedStyles(baseStyles);
+  const colors = useTheme();
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -91,7 +96,7 @@ export default function WelcomeScreen() {
                 <View style={styles.featureContent}>
                   <View style={styles.featureHeading}>
                     <View style={styles.featureIcon}>
-                      <SymbolView name={feature.icon} size={16} tintColor={green} />
+                      <SymbolView name={feature.icon} size={16} tintColor={colors.accent} />
                     </View>
                     <Text style={styles.featureTitle}>{feature.title}</Text>
                   </View>
@@ -126,7 +131,11 @@ export default function WelcomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+export default function IndexScreen() {
+  return <Redirect href="/home" />;
+}
+
+const baseStyles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#F6F8FA' },
   scrollContent: {
     flexGrow: 1,
@@ -143,7 +152,7 @@ const styles = StyleSheet.create({
     borderRadius: 7,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: green,
+    backgroundColor: Colors.light.accent,
     marginRight: 9,
   },
   brandMarkText: { color: '#FFFFFF', fontSize: 24, lineHeight: 28, fontWeight: '700' },

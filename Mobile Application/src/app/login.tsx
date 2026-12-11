@@ -13,13 +13,16 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Colors } from '@/constants/theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 const navy = '#142D4E';
-const blue = '#2166B1';
-const green = '#2E8B57';
+const blue = Colors.light.accent;
+const green = Colors.light.accent;
 const muted = '#66758A';
 
 export default function LoginScreen() {
+  const styles = useThemedStyles(baseStyles);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -132,7 +135,7 @@ export default function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#F6F8FA' },
   keyboardView: { flex: 1 },
   scrollContent: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24, paddingVertical: 28 },

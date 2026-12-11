@@ -12,8 +12,10 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BrandMark } from '@/components/brand-mark';
+import { BrandLockup } from '@/components/brand-lockup';
 import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 const blue = Colors.light.accent;
 const blueSoft = Colors.light.accentSoft;
@@ -143,6 +145,8 @@ type MarketplaceProps = {
 const money = (value: number) => `£${value.toFixed(2)}`;
 
 export function Marketplace({ switcher }: MarketplaceProps) {
+  const colors = useTheme();
+  const styles = useThemedStyles(baseStyles);
   const insets = useSafeAreaInsets();
   const [products, setProducts] = useState(catalog);
   const [query, setQuery] = useState('');
@@ -173,6 +177,7 @@ export function Marketplace({ switcher }: MarketplaceProps) {
       }),
     [category, products, query]
   );
+  const shownProducts = tab === 'deals' ? visible.filter((item) => item.deal) : visible;
 
   const cartCount = cart.reduce((sum, line) => sum + line.qty, 0);
   const cartProducts = cart
@@ -190,6 +195,14 @@ export function Marketplace({ switcher }: MarketplaceProps) {
       return [...current, { id, qty: 1 }];
     });
     setNotice('Added to basket.');
+  };
+
+  const changeQuantity = (id: string, change: number) => {
+    setCart((current) =>
+      current
+        .map((line) => (line.id === id ? { ...line, qty: line.qty + change } : line))
+        .filter((line) => line.qty > 0)
+    );
   };
 
   const placeOrder = () => {
@@ -237,7 +250,7 @@ export function Marketplace({ switcher }: MarketplaceProps) {
         reviews: 0,
         category: 'Dorm',
         image: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80',
-        seller: storeLive || 'Jordan Davis',
+        seller: storeLive || 'Selamawit Tadesse',
         sellerKind: storeLive ? 'Company' : 'Student',
         delivery: 'Today',
         deal: false,
@@ -256,22 +269,24 @@ export function Marketplace({ switcher }: MarketplaceProps) {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <BrandMark />
           {switcher}
         </View>
+        <View pointerEvents="box-none" style={styles.headerBrand}>
+          <BrandLockup />
+        </View>
         <Pressable accessibilityRole="button" accessibilityLabel="Basket" onPress={() => setTab('cart')} style={styles.cartButton}>
-          <SymbolView name={{ ios: 'cart.fill', android: 'shopping_cart', web: 'shopping_cart' }} size={22} tintColor={ink} />
+          <SymbolView name={{ ios: 'cart.fill', android: 'shopping_cart', web: 'shopping_cart' }} size={22} tintColor={colors.text} />
           <Text style={styles.cartCount}>{cartCount}</Text>
         </Pressable>
       </View>
       <View style={styles.searchWrap}>
         <View style={styles.search}>
-          <SymbolView name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={18} tintColor={muted} />
+          <SymbolView name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={18} tintColor={colors.textSecondary} />
           <TextInput
             accessibilityLabel="Search marketplace"
             onChangeText={setQuery}
             placeholder="Search Campuslink"
-            placeholderTextColor="#6B7280"
+            placeholderTextColor={colors.textMuted}
             style={styles.searchInput}
             value={query}
           />
@@ -312,12 +327,19 @@ export function Marketplace({ switcher }: MarketplaceProps) {
           </ScrollView>
 
           {notice ? <Text style={styles.notice}>{notice}</Text> : null}
-          <Text style={styles.section}>{tab === 'deals' || category === 'Deals' ? 'Today’s deals' : 'Recommended for campus'}</Text>
+          <View style={styles.sectionRow}>
+            <View>
+              <Text style={styles.section}>{tab === 'deals' || category === 'Deals' ? 'Today’s deals' : 'Recommended for campus'}</Text>
+              <Text style={styles.sectionHint}>{shownProducts.length} items · student and campus sellers</Text>
+            </View>
+            <SymbolView name={{ ios: 'slider.horizontal.3', android: 'tune', web: 'tune' }} size={19} tintColor={muted} />
+          </View>
 
           <View style={styles.grid}>
-            {(tab === 'deals' ? visible.filter((item) => item.deal) : visible).map((product) => (
+            {shownProducts.map((product) => (
               <Pressable key={product.id} accessibilityRole="button" onPress={() => setSelected(product)} style={styles.card}>
                 <Image source={{ uri: product.image }} style={styles.image} contentFit="cover" accessibilityLabel={product.title} />
+                {product.deal ? <View style={styles.dealBadge}><Text style={styles.dealBadgeText}>CAMPUS DEAL</Text></View> : null}
                 <View style={styles.cardBody}>
                   <Text numberOfLines={2} style={styles.productTitle}>{product.title}</Text>
                   <Text style={styles.rating}>{'★'.repeat(Math.round(product.rating))}{'☆'.repeat(5 - Math.round(product.rating))} {product.reviews}</Text>
@@ -328,6 +350,12 @@ export function Marketplace({ switcher }: MarketplaceProps) {
                 </View>
               </Pressable>
             ))}
+            {shownProducts.length === 0 ? (
+              <View style={styles.emptyProducts}>
+                <Text style={styles.emptyTitle}>No items found</Text>
+                <Text style={styles.empty}>Try another search or category.</Text>
+              </View>
+            ) : null}
           </View>
         </ScrollView>
       ) : null}
@@ -335,18 +363,23 @@ export function Marketplace({ switcher }: MarketplaceProps) {
       {tab === 'cart' ? (
         <ScrollView style={styles.scroll} contentContainerStyle={styles.panel}>
           <Text style={styles.panelTitle}>Basket</Text>
-          <Text style={styles.panelLead}>{cartCount} items · campus delivery</Text>
+          <Text style={styles.panelLead}>{cartCount} {cartCount === 1 ? 'item' : 'items'} · campus delivery</Text>
           {cartProducts.map((item) => (
             <View key={item.id} style={styles.line}>
               <Image source={{ uri: item.image }} style={styles.lineImage} contentFit="cover" />
               <View style={styles.lineCopy}>
                 <Text style={styles.productTitle}>{item.title}</Text>
                 <Text style={styles.price}>{money(item.price)}</Text>
-                <Text style={styles.seller}>Qty {item.qty}</Text>
+                <View style={styles.quantityControl}>
+                  <Pressable accessibilityRole="button" accessibilityLabel={`Remove one ${item.title}`} onPress={() => changeQuantity(item.id, -1)} style={styles.quantityButton}>
+                    <Text style={styles.quantityButtonText}>−</Text>
+                  </Pressable>
+                  <Text style={styles.quantityValue}>{item.qty}</Text>
+                  <Pressable accessibilityRole="button" accessibilityLabel={`Add one ${item.title}`} onPress={() => changeQuantity(item.id, 1)} style={styles.quantityButton}>
+                    <Text style={styles.quantityButtonText}>+</Text>
+                  </Pressable>
+                </View>
               </View>
-              <Pressable accessibilityRole="button" onPress={() => setCart((current) => current.filter((line) => line.id !== item.id))}>
-                <Text style={styles.remove}>Remove</Text>
-              </Pressable>
             </View>
           ))}
           {cartProducts.length === 0 ? <Text style={styles.empty}>Your basket is empty.</Text> : null}
@@ -382,8 +415,8 @@ export function Marketplace({ switcher }: MarketplaceProps) {
 
       {tab === 'account' ? (
         <ScrollView style={styles.scroll} contentContainerStyle={styles.panel}>
-          <Text style={styles.panelTitle}>Hello, Jordan</Text>
-          <Text style={styles.panelLead}>Student buyer · Campuslink University</Text>
+          <Text style={styles.panelTitle}>Hello, Selamawit</Text>
+          <Text style={styles.panelLead}>Student buyer · Addis Ababa University</Text>
           <View style={styles.accountCard}>
             <Text style={styles.accountLabel}>Delivery address</Text>
             {(['North Halls, Room 214', 'Union shop pickup', 'Library desk'] as const).map((item) => (
@@ -419,9 +452,15 @@ export function Marketplace({ switcher }: MarketplaceProps) {
         ).map(([id, label, icon]) => {
           const active = tab === id;
           return (
-            <Pressable key={id} accessibilityRole="button" accessibilityState={{ selected: active }} onPress={() => setTab(id)} style={styles.tab}>
-              <SymbolView name={icon} size={20} tintColor={active ? blue : muted} />
-              <Text style={[styles.tabLabel, active && styles.tabLabelOn]}>{label}</Text>
+            <Pressable key={id} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: active }} onPress={() => setTab(id)} style={styles.tab}>
+              <View style={[styles.tabIcon, active && styles.tabIconActive]}>
+                <SymbolView name={icon} size={21} tintColor={active ? blue : muted} />
+                {id === 'cart' && cartCount > 0 ? (
+                  <View style={styles.tabBadge}>
+                    <Text style={styles.tabBadgeText}>{cartCount > 9 ? '9+' : cartCount}</Text>
+                  </View>
+                ) : null}
+              </View>
             </Pressable>
           );
         })}
@@ -439,12 +478,21 @@ export function Marketplace({ switcher }: MarketplaceProps) {
                 <Text style={styles.detailTitle}>{selected.title}</Text>
                 <Text style={styles.rating}>{'★'.repeat(Math.round(selected.rating))} {selected.rating} · {selected.reviews} ratings</Text>
                 <Text style={styles.detailPrice}>{money(selected.price)}</Text>
-                <Text style={styles.delivery}>FREE campus delivery · Get it {selected.delivery.toLowerCase()}</Text>
+                <Text style={styles.delivery}>Campus delivery available · Get it {selected.delivery.toLowerCase()}</Text>
                 <Text style={styles.description}>{selected.description}</Text>
                 <View style={styles.buyBox}>
                   <Text style={styles.buyPrice}>{money(selected.price)}</Text>
                   <Text style={styles.delivery}>Deliver to {address}</Text>
-                  <Text style={styles.seller}>{selected.sellerKind} store · {selected.seller}</Text>
+                  <View style={styles.sellerBox}>
+                    <View style={styles.sellerIcon}>
+                      <SymbolView name={{ ios: 'storefront.fill', android: 'storefront', web: 'storefront' }} size={18} tintColor={blue} />
+                    </View>
+                    <View style={styles.sellerCopy}>
+                      <Text style={styles.sellerTitle}>{selected.seller}</Text>
+                      <Text style={styles.seller}>{selected.sellerKind} seller · Campuslink marketplace</Text>
+                    </View>
+                  </View>
+                  <Text style={styles.purchaseNote}>Campus pickup and delivery · Follow orders in the Orders tab</Text>
                   <Pressable accessibilityRole="button" onPress={() => addToCart(selected.id)} style={styles.yellowButton}>
                     <Text style={styles.yellowText}>Add to basket</Text>
                   </Pressable>
@@ -470,6 +518,7 @@ export function Marketplace({ switcher }: MarketplaceProps) {
           <View style={styles.checkout}>
             <Text style={styles.panelTitle}>Checkout</Text>
             <Text style={styles.panelLead}>Campus delivery · {money(cartTotal || selected?.price || 0)}</Text>
+            <Text style={styles.checkoutHint}>Review your delivery location before placing your order.</Text>
             {(['North Halls, Room 214', 'Union shop pickup', 'Library desk'] as const).map((item) => (
               <Pressable key={item} accessibilityRole="button" onPress={() => setAddress(item)} style={styles.addressRow}>
                 <View style={[styles.radio, address === item && styles.radioOn]} />
@@ -496,14 +545,14 @@ export function Marketplace({ switcher }: MarketplaceProps) {
               </Pressable>
             </View>
             <Text style={styles.accountLabel}>Company store</Text>
-            <TextInput onChangeText={setStoreName} placeholder="Store name" placeholderTextColor="#6B7280" style={styles.field} value={storeName} />
-            <TextInput onChangeText={setStoreAbout} placeholder="What do you sell to students?" placeholderTextColor="#6B7280" style={styles.field} value={storeAbout} />
+            <TextInput onChangeText={setStoreName} placeholder="Store name" placeholderTextColor={colors.textMuted} style={styles.field} value={storeName} />
+            <TextInput onChangeText={setStoreAbout} placeholder="What do you sell to students?" placeholderTextColor={colors.textMuted} style={styles.field} value={storeAbout} />
             <Pressable accessibilityRole="button" onPress={createStore} style={styles.orangeButton}>
               <Text style={styles.secondaryText}>Create company profile</Text>
             </Pressable>
             <Text style={[styles.accountLabel, { marginTop: 22 }]}>Student listing</Text>
-            <TextInput onChangeText={setListingTitle} placeholder="Item title" placeholderTextColor="#6B7280" style={styles.field} value={listingTitle} />
-            <TextInput keyboardType="decimal-pad" onChangeText={setListingPrice} placeholder="Price" placeholderTextColor="#6B7280" style={styles.field} value={listingPrice} />
+            <TextInput onChangeText={setListingTitle} placeholder="Item title" placeholderTextColor={colors.textMuted} style={styles.field} value={listingTitle} />
+            <TextInput keyboardType="decimal-pad" onChangeText={setListingPrice} placeholder="Price" placeholderTextColor={colors.textMuted} style={styles.field} value={listingPrice} />
             <Pressable accessibilityRole="button" onPress={createListing} style={styles.yellowButton}>
               <Text style={styles.yellowText}>Publish listing</Text>
             </Pressable>
@@ -515,7 +564,7 @@ export function Marketplace({ switcher }: MarketplaceProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#FFFFFF' },
   header: {
     height: 56,
@@ -527,7 +576,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: line,
   },
-  headerLeft: { flexDirection: 'row', alignItems: 'center' },
+  headerLeft: { flexDirection: 'row', alignItems: 'center', width: 48 },
+  headerBrand: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   cartButton: { flexDirection: 'row', alignItems: 'flex-end', gap: 2, padding: 6 },
   cartCount: { color: blue, fontWeight: '800', fontSize: 14 },
   searchWrap: { backgroundColor: '#FFFFFF', paddingHorizontal: 12, paddingBottom: 10, paddingTop: 8 },
@@ -567,11 +617,15 @@ const styles = StyleSheet.create({
   categoryTextOn: { color: '#FFFFFF' },
   notice: { color: blue, paddingHorizontal: 12, marginBottom: 6 },
   noticeDark: { color: blue, marginTop: 10 },
-  section: { color: ink, fontSize: 18, fontWeight: '800', paddingHorizontal: 12, marginBottom: 8 },
+  sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, marginBottom: 8 },
+  section: { color: ink, fontSize: 18, fontWeight: '800' },
+  sectionHint: { color: muted, fontSize: 12, marginTop: 3 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 8 },
-  card: { width: '50%', padding: 4 },
-  image: { width: '100%', height: 140, backgroundColor: '#FFFFFF' },
-  cardBody: { backgroundColor: '#FFFFFF', padding: 8, minHeight: 148 },
+  card: { width: '50%', padding: 5, position: 'relative' },
+  image: { width: '100%', height: 150, backgroundColor: '#FFFFFF', borderTopLeftRadius: 12, borderTopRightRadius: 12 },
+  dealBadge: { position: 'absolute', top: 12, left: 12, backgroundColor: '#EAF3ED', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 4 },
+  dealBadgeText: { color: '#18794E', fontSize: 9, fontWeight: '800', letterSpacing: 0.4 },
+  cardBody: { backgroundColor: '#FFFFFF', padding: 10, minHeight: 156, borderBottomLeftRadius: 12, borderBottomRightRadius: 12, borderWidth: StyleSheet.hairlineWidth, borderTopWidth: 0, borderColor: line },
   productTitle: { color: ink, fontSize: 14, lineHeight: 18, fontWeight: '600' },
   rating: { color: blue, fontSize: 12, marginTop: 4 },
   price: { color: ink, fontSize: 18, fontWeight: '700', marginTop: 4 },
@@ -581,11 +635,18 @@ const styles = StyleSheet.create({
   panel: { padding: 16, gap: 12 },
   panelTitle: { color: ink, fontSize: 24, fontWeight: '800' },
   panelLead: { color: muted, fontSize: 14 },
+  checkoutHint: { color: muted, fontSize: 13, marginBottom: 6 },
   line: { flexDirection: 'row', gap: 10, backgroundColor: '#FFFFFF', padding: 10, borderRadius: 8, alignItems: 'center' },
   lineImage: { width: 72, height: 72, borderRadius: 4, backgroundColor: canvas },
   lineCopy: { flex: 1 },
   remove: { color: blue, fontWeight: '700' },
   empty: { color: muted, paddingVertical: 12 },
+  emptyProducts: { width: '100%', padding: 22, alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 12, marginTop: 8 },
+  emptyTitle: { color: ink, fontSize: 16, fontWeight: '800' },
+  quantityControl: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  quantityButton: { width: 30, height: 30, borderRadius: 15, borderWidth: 1, borderColor: line, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF' },
+  quantityButtonText: { color: ink, fontSize: 18, lineHeight: 20, fontWeight: '600' },
+  quantityValue: { minWidth: 16, textAlign: 'center', color: ink, fontWeight: '700' },
   totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   totalLabel: { color: ink, fontSize: 16 },
   totalValue: { color: ink, fontSize: 20, fontWeight: '800' },
@@ -609,18 +670,25 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: line,
   },
-  tab: { flex: 1, alignItems: 'center', gap: 2, minHeight: 46 },
-  tabLabel: { color: muted, fontSize: 11 },
-  tabLabelOn: { color: blue, fontWeight: '700' },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 48 },
+  tabIcon: { width: 44, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  tabIconActive: { backgroundColor: blueSoft },
+  tabBadge: { position: 'absolute', top: 0, right: 2, minWidth: 15, height: 15, borderRadius: 8, backgroundColor: '#DC2626', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
+  tabBadgeText: { color: '#FFFFFF', fontSize: 9, lineHeight: 11, fontWeight: '800' },
   detailSafe: { flex: 1, backgroundColor: '#FFFFFF' },
   detail: { padding: 16, paddingBottom: 32 },
   back: { color: blue, fontWeight: '700', marginBottom: 12 },
-  detailImage: { width: '100%', height: 260, backgroundColor: canvas, borderRadius: 8 },
+  detailImage: { width: '100%', height: 300, backgroundColor: canvas, borderRadius: 14 },
   detailTitle: { color: ink, fontSize: 22, lineHeight: 28, fontWeight: '700', marginTop: 14 },
   detailPrice: { color: ink, fontSize: 28, fontWeight: '700', marginTop: 8 },
   description: { color: ink, fontSize: 15, lineHeight: 22, marginTop: 12 },
-  buyBox: { marginTop: 16, padding: 14, borderWidth: 1, borderColor: line, borderRadius: 8 },
+  buyBox: { marginTop: 16, padding: 16, borderWidth: 1, borderColor: line, borderRadius: 14, backgroundColor: '#FFFFFF' },
   buyPrice: { color: ink, fontSize: 24, fontWeight: '800' },
+  sellerBox: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, marginTop: 8, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: line },
+  sellerIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: blueSoft, alignItems: 'center', justifyContent: 'center' },
+  sellerCopy: { flex: 1, gap: 2 },
+  sellerTitle: { color: ink, fontSize: 14, fontWeight: '700' },
+  purchaseNote: { color: muted, fontSize: 11, marginTop: 10 },
   checkout: { padding: 16, gap: 8 },
   textButton: { alignItems: 'center', padding: 12 },
   modalHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

@@ -9,25 +9,32 @@ import { Platform } from 'react-native';
 
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    text: '#09090B',
+    textSecondary: '#71717A',
+    textMuted: '#A1A1AA',
+    background: '#F9FAFB',
+    surface: '#FFFFFF',
+    backgroundElement: '#F4F4F5',
+    backgroundSelected: '#E4E4E7',
+    border: '#E4E4E7',
     accent: '#2563EB',
     accentSoft: '#EFF6FF',
   },
   dark: {
-    text: '#ffffff',
+    text: '#FAFAFA',
+    textSecondary: '#A1A1AA',
+    textMuted: '#71717A',
     background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    surface: '#09090B',
+    backgroundElement: '#18181B',
+    backgroundSelected: '#27272A',
+    border: '#27272A',
     accent: '#2563EB',
     accentSoft: '#172554',
   },
 } as const;
 
+export type AppColorScheme = keyof typeof Colors;
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
 export const Fonts = Platform.select({

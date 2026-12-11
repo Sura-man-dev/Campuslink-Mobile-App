@@ -12,8 +12,11 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BrandMark } from '@/components/brand-mark';
+import { BrandLockup } from '@/components/brand-lockup';
+import { UniversityFilter } from '@/components/feed/university-filter';
 import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 const blue = Colors.light.accent;
 const blueSoft = Colors.light.accentSoft;
@@ -26,6 +29,7 @@ type LostItem = {
   id: string;
   title: string;
   kind: 'Lost' | 'Found';
+  universityId: string;
   place: string;
   zone: string;
   time: string;
@@ -39,6 +43,7 @@ const starter: LostItem[] = [
     id: 'bag',
     title: 'Navy backpack',
     kind: 'Lost',
+    universityId: 'aau',
     place: 'Student Union, ground floor',
     zone: 'Union',
     time: 'Today · 10:15',
@@ -50,6 +55,7 @@ const starter: LostItem[] = [
     id: 'id',
     title: 'Student ID card',
     kind: 'Found',
+    universityId: 'aau',
     place: 'Main Library, study tables',
     zone: 'Library',
     time: 'Yesterday · 15:40',
@@ -61,6 +67,7 @@ const starter: LostItem[] = [
     id: 'bottle',
     title: 'Silver water bottle',
     kind: 'Lost',
+    universityId: 'astu',
     place: 'Sports Centre changing rooms',
     zone: 'Sports',
     time: 'Yesterday · 13:20',
@@ -72,6 +79,7 @@ const starter: LostItem[] = [
     id: 'keys',
     title: 'Set of keys',
     kind: 'Found',
+    universityId: 'ju',
     place: 'West Lecture Hall',
     zone: 'Halls',
     time: 'Monday · 11:05',
@@ -85,9 +93,13 @@ const zones = ['All', 'Library', 'Union', 'Sports', 'Halls'] as const;
 
 type LostFoundProps = {
   switcher: ReactNode;
+  selectedUniversityId: string;
+  onSelectUniversity: (universityId: string) => void;
 };
 
-export function LostFound({ switcher }: LostFoundProps) {
+export function LostFound({ switcher, selectedUniversityId, onSelectUniversity }: LostFoundProps) {
+  const colors = useTheme();
+  const styles = useThemedStyles(baseStyles);
   const insets = useSafeAreaInsets();
   const [items, setItems] = useState(starter);
   const [filter, setFilter] = useState<'All' | 'Lost' | 'Found'>('All');
@@ -106,10 +118,18 @@ export function LostFound({ switcher }: LostFoundProps) {
       items.filter((item) => {
         const matchesKind = filter === 'All' || item.kind === filter;
         const matchesZone = zone === 'All' || item.zone === zone;
+        const matchesUniversity = selectedUniversityId === 'all' || item.universityId === selectedUniversityId;
         const haystack = `${item.title} ${item.place} ${item.detail}`.toLowerCase();
-        return matchesKind && matchesZone && haystack.includes(query.trim().toLowerCase());
+        return matchesKind && matchesZone && matchesUniversity && haystack.includes(query.trim().toLowerCase());
       }),
-    [filter, items, query, zone]
+    [filter, items, query, selectedUniversityId, zone]
+  );
+  const itemCountsByUniversity = useMemo(
+    () => items.reduce<Record<string, number>>((counts, item) => {
+      counts[item.universityId] = (counts[item.universityId] ?? 0) + 1;
+      return counts;
+    }, {}),
+    [items]
   );
 
   const publish = () => {
@@ -122,6 +142,7 @@ export function LostFound({ switcher }: LostFoundProps) {
         id: `${Date.now()}`,
         title: title.trim(),
         kind,
+        universityId: selectedUniversityId === 'all' ? 'aau' : selectedUniversityId,
         place: place.trim(),
         zone: 'Union',
         time: 'Just now',
@@ -142,8 +163,10 @@ export function LostFound({ switcher }: LostFoundProps) {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <BrandMark />
           {switcher}
+        </View>
+        <View pointerEvents="box-none" style={styles.headerBrand}>
+          <BrandLockup />
         </View>
         <Pressable accessibilityRole="button" onPress={() => setComposerOpen(true)} style={styles.postChip}>
           <Text style={styles.postChipText}>Post</Text>
@@ -158,14 +181,22 @@ export function LostFound({ switcher }: LostFoundProps) {
         </View>
 
         <View style={styles.search}>
-          <SymbolView name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={18} tintColor={muted} />
+          <SymbolView name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={18} tintColor={colors.textSecondary} />
           <TextInput
             accessibilityLabel="Search lost and found"
             onChangeText={setQuery}
             placeholder="Search items or places"
-            placeholderTextColor="#8A8D91"
+            placeholderTextColor={colors.textMuted}
             style={styles.searchInput}
             value={query}
+          />
+        </View>
+
+        <View style={styles.universitySection}>
+          <UniversityFilter
+            selectedUniversityId={selectedUniversityId}
+            onSelectUniversity={onSelectUniversity}
+            itemCounts={itemCountsByUniversity}
           />
         </View>
 
@@ -242,15 +273,15 @@ export function LostFound({ switcher }: LostFoundProps) {
             ))}
           </View>
           <Text style={styles.label}>What is it?</Text>
-          <TextInput onChangeText={setTitle} placeholder="Navy backpack" placeholderTextColor="#8A8D91" style={styles.input} value={title} />
+          <TextInput onChangeText={setTitle} placeholder="Navy backpack" placeholderTextColor={colors.textMuted} style={styles.input} value={title} />
           <Text style={styles.label}>Where on campus?</Text>
-          <TextInput onChangeText={setPlace} placeholder="Library, second floor" placeholderTextColor="#8A8D91" style={styles.input} value={place} />
+          <TextInput onChangeText={setPlace} placeholder="Library, second floor" placeholderTextColor={colors.textMuted} style={styles.input} value={place} />
           <Text style={styles.label}>Details</Text>
           <TextInput
             multiline
             onChangeText={setDetail}
             placeholder="Colour, stickers, anything that helps"
-            placeholderTextColor="#8A8D91"
+            placeholderTextColor={colors.textMuted}
             style={[styles.input, styles.inputTall]}
             value={detail}
           />
@@ -264,7 +295,7 @@ export function LostFound({ switcher }: LostFoundProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#FFFFFF' },
   header: {
     height: 56,
@@ -276,7 +307,8 @@ const styles = StyleSheet.create({
     borderBottomColor: line,
     backgroundColor: '#FFFFFF',
   },
-  headerLeft: { flexDirection: 'row', alignItems: 'center' },
+  headerLeft: { flexDirection: 'row', alignItems: 'center', width: 48 },
+  headerBrand: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   postChip: { minHeight: 34, paddingHorizontal: 14, borderRadius: 8, backgroundColor: blue, alignItems: 'center', justifyContent: 'center' },
   postChipText: { color: '#FFFFFF', fontWeight: '800' },
   content: { padding: 12, gap: 12, backgroundColor: canvas, paddingBottom: 28 },
@@ -294,6 +326,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   searchInput: { flex: 1, color: ink, fontSize: 15 },
+  universitySection: { backgroundColor: '#FFFFFF', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: line },
   filters: { flexDirection: 'row', gap: 8 },
   pill: { minHeight: 34, paddingHorizontal: 14, borderRadius: 17, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
   pillOn: { backgroundColor: blue },

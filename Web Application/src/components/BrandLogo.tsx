@@ -5,6 +5,8 @@ interface BrandLogoProps {
   size?: 'sm' | 'md' | 'lg' | 'header';
 }
 
+const LOGO_SRC = '/src/assets/images/Glossy%20Double-C%20Graduation%20Emblem.png';
+
 export const BrandLogo: React.FC<BrandLogoProps> = ({ className = '', size = 'md' }) => {
   const textSize =
     size === 'lg'
@@ -19,39 +21,17 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ className = '', size = 'md
     size === 'sm'
       ? 'w-6 h-6'
       : size === 'header'
-      ? 'w-6 h-6 sm:w-7 sm:h-7'
+      ? 'w-7 h-7 sm:w-8 sm:h-8'
       : size === 'lg'
-      ? 'w-9 h-9'
-      : 'w-7 h-7';
+      ? 'w-10 h-10'
+      : 'w-8 h-8';
 
   return (
     <span
-      className={`inline-flex items-center gap-2 font-display font-bold tracking-tight text-zinc-950 dark:text-white whitespace-nowrap shrink-0 ${textSize} ${className}`}
+      className={`inline-flex items-center gap-2.5 font-display font-bold tracking-tight text-zinc-950 dark:text-white whitespace-nowrap shrink-0 ${textSize} ${className}`}
     >
-      {/* Modern icon mark */}
-      <span className={`${iconSize} shrink-0 relative`}>
-        <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" className="w-full h-full">
-          {/* Outer rounded square */}
-          <rect width="36" height="36" rx="9" fill="url(#brandGrad)" />
-          {/* Four connection dots */}
-          <circle cx="12" cy="12" r="3.5" fill="white" fillOpacity="0.95" />
-          <circle cx="24" cy="12" r="3.5" fill="white" fillOpacity="0.95" />
-          <circle cx="12" cy="24" r="3.5" fill="white" fillOpacity="0.95" />
-          <circle cx="24" cy="24" r="3.5" fill="white" fillOpacity="0.95" />
-          {/* Link lines */}
-          <line x1="12" y1="12" x2="24" y2="12" stroke="white" strokeWidth="1.8" strokeOpacity="0.6" />
-          <line x1="12" y1="24" x2="24" y2="24" stroke="white" strokeWidth="1.8" strokeOpacity="0.6" />
-          <line x1="12" y1="12" x2="12" y2="24" stroke="white" strokeWidth="1.8" strokeOpacity="0.6" />
-          <line x1="24" y1="12" x2="24" y2="24" stroke="white" strokeWidth="1.8" strokeOpacity="0.6" />
-          {/* Center dot */}
-          <circle cx="18" cy="18" r="2" fill="white" fillOpacity="0.85" />
-          <defs>
-            <linearGradient id="brandGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#2563EB" />
-              <stop offset="100%" stopColor="#7C3AED" />
-            </linearGradient>
-          </defs>
-        </svg>
+      <span className={`${iconSize} shrink-0 rounded-xl overflow-hidden shadow-sm ring-1 ring-black/5 dark:ring-white/10 bg-white/5`}>
+        <img src={LOGO_SRC} alt="CampusLink logo" className="w-full h-full object-contain" />
       </span>
       <span>
         Campus<span className="text-blue-600 dark:text-blue-400">Link</span>

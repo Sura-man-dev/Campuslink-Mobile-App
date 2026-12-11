@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { SymbolView } from 'expo-symbols';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 export type AppMode = 'social' | 'lost' | 'market';
 
@@ -29,6 +31,8 @@ type ModeSwitchProps = {
 };
 
 export function ModeSwitch({ mode, onChange }: ModeSwitchProps) {
+  const colors = useTheme();
+  const styles = useThemedStyles(baseStyles);
   const [open, setOpen] = useState(false);
   const currentMode = modes.find((item) => item.id === mode) ?? modes[0];
 
@@ -44,7 +48,7 @@ export function ModeSwitch({ mode, onChange }: ModeSwitchProps) {
         <SymbolView
           name={{ ios: 'arrow.2.squarepath', android: 'swap_horiz', web: 'swap_horiz' }}
           size={19}
-          tintColor={Colors.light.accent}
+          tintColor={colors.accent}
         />
       </Pressable>
 
@@ -68,14 +72,14 @@ export function ModeSwitch({ mode, onChange }: ModeSwitchProps) {
                     }}
                     style={[styles.option, active && styles.optionActive]}>
                     <View style={[styles.optionIcon, active && styles.optionIconActive]}>
-                      <SymbolView name={item.icon} size={17} tintColor={active ? '#FFFFFF' : Colors.light.accent} />
+                      <SymbolView name={item.icon} size={17} tintColor={active ? '#FFFFFF' : colors.accent} />
                     </View>
                     <Text style={[styles.optionLabel, active && styles.optionLabelActive]}>{item.label}</Text>
                     {active ? (
                       <SymbolView
                         name={{ ios: 'checkmark.circle.fill', android: 'check_circle', web: 'check_circle' }}
                         size={18}
-                        tintColor={Colors.light.accent}
+                        tintColor={colors.accent}
                       />
                     ) : null}
                   </Pressable>
@@ -89,7 +93,7 @@ export function ModeSwitch({ mode, onChange }: ModeSwitchProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   trigger: {
     width: 36,
     height: 36,

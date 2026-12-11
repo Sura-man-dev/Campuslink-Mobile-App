@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { useColorScheme as useRNColorScheme } from 'react-native';
+import { useAppTheme } from '@/contexts/app-theme';
 
 const subscribe = () => () => {};
 const getClientSnapshot = () => true;
@@ -10,11 +10,11 @@ const getServerSnapshot = () => false;
  */
 export function useColorScheme() {
   const hasHydrated = useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot);
-  const colorScheme = useRNColorScheme();
+  const { colorScheme } = useAppTheme();
 
   if (hasHydrated) {
     return colorScheme;
   }
 
-  return 'light';
+  return 'dark';
 }

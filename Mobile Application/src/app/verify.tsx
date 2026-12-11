@@ -5,12 +5,14 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 const navy = '#142D4E';
 const blue = Colors.light.accent;
 const muted = '#66758A';
 
 export default function VerifyScreen() {
+  const styles = useThemedStyles(baseStyles);
   const [code, setCode] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -70,7 +72,7 @@ export default function VerifyScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#F6F8FA' },
   scrollContent: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24, paddingVertical: 28 },
   content: { width: '100%', maxWidth: 430 },

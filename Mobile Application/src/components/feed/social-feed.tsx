@@ -1,20 +1,25 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import {
   Modal,
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BrandMark } from '@/components/brand-mark';
-import { Colors } from '@/constants/theme';
+import { BrandLockup } from '@/components/brand-lockup';
+import { UniversityFilter } from '@/components/feed/university-filter';
+import { Colors, type AppColorScheme } from '@/constants/theme';
+import { ETHIOPIAN_UNIVERSITIES } from '@/data/universities';
+import { useTheme } from '@/hooks/use-theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 const blue = Colors.light.accent;
 const blueSoft = Colors.light.accentSoft;
@@ -22,6 +27,12 @@ const ink = '#050505';
 const muted = '#65676B';
 const line = '#CED0D4';
 const canvas = '#F0F2F5';
+const profile = {
+  name: 'Selamawit Tadesse',
+  initials: 'ST',
+  course: 'Software Engineering · Year 4',
+  universityId: 'aau',
+};
 
 type Comment = { id: string; name: string; text: string };
 
@@ -35,18 +46,10 @@ type Post = {
   image?: string;
   imageLabel?: string;
   likes: number;
+  universityId: string;
   comments: Comment[];
   shares: number;
 };
-
-const stories = [
-  { id: 'you', name: 'Your story', initials: 'JD', color: blue, mine: true },
-  { id: 'maya', name: 'Maya', initials: 'MC', color: '#7B2CBF', image: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=80' },
-  { id: 'sam', name: 'Sam', initials: 'SO', color: '#E85D04' },
-  { id: 'union', name: 'Union', initials: 'SU', color: '#087830' },
-  { id: 'codesoc', name: 'CodeSoc', initials: 'CS', color: '#0A66C2' },
-  { id: 'amina', name: 'Amina', initials: 'AY', color: '#9D174D' },
-];
 
 const starterPosts: Post[] = [
   {
@@ -60,6 +63,7 @@ const starterPosts: Post[] = [
     imageLabel: 'Students together on campus',
     likes: 48,
     shares: 3,
+    universityId: 'aau',
     comments: [
       { id: 'c1', name: 'Sam Okafor', text: 'Saving a seat near the window.' },
       { id: 'c2', name: 'Amina Yusuf', text: 'Can I join even if I am not in CS?' },
@@ -76,6 +80,7 @@ const starterPosts: Post[] = [
     imageLabel: 'A campus film night',
     likes: 126,
     shares: 18,
+    universityId: 'astu',
     comments: [{ id: 'c3', name: 'Noah Williams', text: 'What film is it this week?' }],
   },
   {
@@ -87,6 +92,7 @@ const starterPosts: Post[] = [
     text: 'Quiet study corner on the third floor of the north building, past the vending machines. Sharing it before exams take over.',
     likes: 31,
     shares: 6,
+    universityId: 'ju',
     comments: [],
   },
 ];
@@ -113,9 +119,21 @@ type SocialTab = 'home' | 'friends' | 'groups' | 'alerts' | 'menu';
 
 type SocialFeedProps = {
   switcher: ReactNode;
+  selectedUniversityId: string;
+  onSelectUniversity: (universityId: string) => void;
+  colorScheme: AppColorScheme;
+  onChangeColorScheme: (scheme: AppColorScheme) => void;
 };
 
-export function SocialFeed({ switcher }: SocialFeedProps) {
+export function SocialFeed({
+  switcher,
+  colorScheme,
+  onChangeColorScheme,
+  selectedUniversityId,
+  onSelectUniversity,
+}: SocialFeedProps) {
+  const colors = useTheme();
+  const styles = useThemedStyles(baseStyles);
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<SocialTab>('home');
   const [posts, setPosts] = useState(starterPosts);
@@ -123,11 +141,22 @@ export function SocialFeed({ switcher }: SocialFeedProps) {
   const [liked, setLiked] = useState<string[]>([]);
   const [activePost, setActivePost] = useState<Post | null>(null);
   const [commentDraft, setCommentDraft] = useState('');
-  const [storyId, setStoryId] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
   const [friends, setFriends] = useState<string[]>([]);
 
-  const story = stories.find((item) => item.id === storyId);
+  const visiblePosts = useMemo(
+    () => posts.filter((post) => selectedUniversityId === 'all' || post.universityId === selectedUniversityId),
+    [posts, selectedUniversityId]
+  );
+  const postCountsByUniversity = useMemo(
+    () => posts.reduce<Record<string, number>>((counts, post) => {
+      counts[post.universityId] = (counts[post.universityId] ?? 0) + 1;
+      return counts;
+    }, {}),
+    [posts]
+  );
+
+  const profileUniversity = ETHIOPIAN_UNIVERSITIES.find((item) => item.id === profile.universityId);
 
   const publish = () => {
     const text = draft.trim();
@@ -138,13 +167,14 @@ export function SocialFeed({ switcher }: SocialFeedProps) {
     setPosts((current) => [
       {
         id: `me-${Date.now()}`,
-        name: 'Jordan Davis',
-        initials: 'JD',
-        meta: 'Computer Science · Year 2',
+        name: profile.name,
+        initials: profile.initials,
+        meta: profile.course,
         time: 'Just now',
         text,
         likes: 0,
         shares: 0,
+        universityId: selectedUniversityId === 'all' ? 'aau' : selectedUniversityId,
         comments: [],
       },
       ...current,
@@ -161,7 +191,7 @@ export function SocialFeed({ switcher }: SocialFeedProps) {
   const addComment = () => {
     const text = commentDraft.trim();
     if (!activePost || !text) return;
-    const comment = { id: `${Date.now()}`, name: 'Jordan Davis', text };
+    const comment = { id: `${Date.now()}`, name: profile.name, text };
     setPosts((current) =>
       current.map((post) => (post.id === activePost.id ? { ...post, comments: [...post.comments, comment] } : post))
     );
@@ -173,8 +203,10 @@ export function SocialFeed({ switcher }: SocialFeedProps) {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <BrandMark />
           {switcher}
+        </View>
+        <View pointerEvents="box-none" style={styles.headerBrand}>
+          <BrandLockup />
         </View>
         <View style={styles.headerRight}>
           <Pressable accessibilityRole="button" accessibilityLabel="Search students" onPress={() => setTab('friends')} style={styles.iconButton}>
@@ -189,29 +221,45 @@ export function SocialFeed({ switcher }: SocialFeedProps) {
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {tab === 'home' ? (
           <>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.stories}>
-              {stories.map((item) => (
-                <Pressable key={item.id} accessibilityRole="button" onPress={() => setStoryId(item.id)} style={styles.story}>
-                  <View style={[styles.storyRing, { borderColor: item.mine ? line : item.color }]}>
-                    {item.image ? (
-                      <Image source={{ uri: item.image }} style={styles.storyPhoto} contentFit="cover" />
-                    ) : (
-                      <View style={[styles.storyFallback, { backgroundColor: item.mine ? blueSoft : item.color }]}>
-                        <Text style={[styles.storyInitials, item.mine && styles.storyInitialsMine]}>{item.initials}</Text>
-                      </View>
-                    )}
+            <View style={styles.profileCard}>
+              <View style={styles.profileAvatar}>
+                <Text style={styles.profileAvatarText}>{profile.initials}</Text>
+                <View style={styles.onlineIndicator} />
+              </View>
+              <View style={styles.profileCopy}>
+                <View style={styles.profileNameRow}>
+                  <Text numberOfLines={1} style={styles.profileName}>{profile.name}</Text>
+                  <View style={styles.studentBadge}>
+                    <SymbolView name={{ ios: 'graduationcap.fill', android: 'school', web: 'school' }} size={13} tintColor={blue} />
+                    <Text style={styles.studentBadgeText}>Student</Text>
                   </View>
-                  <Text numberOfLines={1} style={styles.storyName}>{item.mine ? 'You' : item.name}</Text>
-                </Pressable>
-              ))}
-            </ScrollView>
-
+                </View>
+                <Text numberOfLines={1} style={styles.profileMeta}>{profile.course}</Text>
+                <Text numberOfLines={1} style={styles.profileUniversity}>
+                  {profileUniversity ? `${profileUniversity.shortName} · ${profileUniversity.name}` : 'Campus profile'}
+                </Text>
+              </View>
+              <Pressable accessibilityRole="button" accessibilityLabel="Open profile" onPress={() => setTab('menu')} style={styles.profileEdit}>
+                <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={16} tintColor={muted} />
+              </Pressable>
+            </View>
+            <View style={styles.universitySection}>
+              <View style={styles.universityIntro}>
+                <Text style={styles.universityTitle}>Your university</Text>
+                <Text style={styles.universityHint}>Choose a campus to tailor your feed</Text>
+              </View>
+              <UniversityFilter
+                selectedUniversityId={selectedUniversityId}
+                onSelectUniversity={onSelectUniversity}
+                itemCounts={postCountsByUniversity}
+              />
+            </View>
             <View style={styles.composer}>
-              <View style={styles.avatar}><Text style={styles.avatarText}>JD</Text></View>
+              <View style={styles.avatar}><Text style={styles.avatarText}>{profile.initials}</Text></View>
               <TextInput
                 accessibilityLabel="Create a post"
                 onChangeText={setDraft}
-                placeholder="What's on your mind, Jordan?"
+                placeholder="What's happening on your campus today?"
                 placeholderTextColor={muted}
                 style={styles.composerInput}
                 value={draft}
@@ -245,7 +293,7 @@ export function SocialFeed({ switcher }: SocialFeedProps) {
               </ScrollView>
             </View>
 
-            {posts.map((post) => {
+            {visiblePosts.map((post) => {
               const isLiked = liked.includes(post.id);
               const likeCount = post.likes + (isLiked ? 1 : 0);
               return (
@@ -285,6 +333,14 @@ export function SocialFeed({ switcher }: SocialFeedProps) {
                 </View>
               );
             })}
+            {visiblePosts.length === 0 ? (
+              <View style={styles.emptyState}>
+                <Text style={styles.emptyTitle}>No posts from this university yet</Text>
+                <Pressable accessibilityRole="button" onPress={() => onSelectUniversity('all')}>
+                  <Text style={styles.emptyAction}>Show all campuses</Text>
+                </Pressable>
+              </View>
+            ) : null}
           </>
         ) : null}
 
@@ -350,11 +406,28 @@ export function SocialFeed({ switcher }: SocialFeedProps) {
         {tab === 'menu' ? (
           <View style={styles.card}>
             <View style={styles.menuProfile}>
-              <View style={styles.menuAvatar}><Text style={styles.menuAvatarText}>JD</Text></View>
+              <View style={styles.menuAvatar}><Text style={styles.menuAvatarText}>{profile.initials}</Text></View>
               <View>
-                <Text style={styles.screenTitle}>Jordan Davis</Text>
-                <Text style={styles.authorMeta}>Computer Science · Year 2</Text>
-                <Text style={styles.personMutual}>Campuslink University</Text>
+                <Text style={styles.screenTitle}>{profile.name}</Text>
+                <Text style={styles.authorMeta}>{profile.course}</Text>
+                <Text style={styles.personMutual}>{profileUniversity?.name ?? 'Campuslink'}</Text>
+              </View>
+            </View>
+            <View style={styles.settingsRow}>
+              <View style={styles.settingsCopy}>
+                <Text style={styles.settingsTitle}>Appearance</Text>
+                <Text style={styles.settingsDescription}>Choose a black or white theme</Text>
+              </View>
+              <View style={styles.themeControl}>
+                <Text style={[styles.themeChoice, colorScheme === 'dark' && styles.themeChoiceActive]}>Black</Text>
+                <Switch
+                  accessibilityLabel="Use black theme"
+                  onValueChange={(enabled) => onChangeColorScheme(enabled ? 'dark' : 'light')}
+                  thumbColor={colors.surface}
+                  trackColor={{ false: colors.backgroundSelected, true: colors.accent }}
+                  value={colorScheme === 'dark'}
+                />
+                <Text style={[styles.themeChoice, colorScheme === 'light' && styles.themeChoiceActive]}>White</Text>
               </View>
             </View>
             <Text style={styles.bio}>Here for classmates, campus plans, and the occasional spare textbook.</Text>
@@ -382,33 +455,15 @@ export function SocialFeed({ switcher }: SocialFeedProps) {
             <Pressable
               key={id}
               accessibilityRole="button"
+              accessibilityLabel={label}
               accessibilityState={{ selected: active }}
               onPress={() => setTab(id)}
               style={styles.tab}>
               <SymbolView name={icon} size={22} tintColor={active ? blue : muted} />
-              <Text style={[styles.tabLabel, active && styles.tabLabelOn]}>{label}</Text>
             </Pressable>
           );
         })}
       </View>
-
-      <Modal animationType="slide" visible={story != null} onRequestClose={() => setStoryId(null)}>
-        <SafeAreaView style={styles.storyModal}>
-          <View style={styles.storyModalHead}>
-            <Text style={styles.storyModalName}>{story?.mine ? 'Your story' : story?.name}</Text>
-            <Pressable accessibilityRole="button" onPress={() => setStoryId(null)}>
-              <Text style={styles.closeLight}>Close</Text>
-            </Pressable>
-          </View>
-          <View style={styles.storyBody}>
-            <Text style={styles.storyCaption}>
-              {story?.mine
-                ? 'Stories you add will show here for students on your campus.'
-                : `${story?.name} shared a campus moment. Full stories connect when the backend is ready.`}
-            </Text>
-          </View>
-        </SafeAreaView>
-      </Modal>
 
       <Modal animationType="slide" visible={activePost != null} onRequestClose={() => setActivePost(null)}>
         <SafeAreaView style={styles.commentModal}>
@@ -450,7 +505,7 @@ export function SocialFeed({ switcher }: SocialFeedProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#FFFFFF' },
   header: {
     height: 56,
@@ -462,7 +517,9 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: line,
   },
-  headerLeft: { flexDirection: 'row', alignItems: 'center' },
+  headerLeft: { flexDirection: 'row', alignItems: 'center', width: 48 },
+  headerBrand: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  brandName: { color: ink, fontSize: 14, fontWeight: '800', marginLeft: 8 },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   iconButton: {
     width: 36,
@@ -474,14 +531,22 @@ const styles = StyleSheet.create({
   },
   scroll: { flex: 1, backgroundColor: canvas },
   scrollContent: { paddingBottom: 18, gap: 8 },
-  stories: { paddingHorizontal: 12, paddingVertical: 12, gap: 12, backgroundColor: '#FFFFFF' },
-  story: { width: 68, alignItems: 'center' },
-  storyRing: { width: 64, height: 64, borderRadius: 32, borderWidth: 2, padding: 2 },
-  storyPhoto: { width: '100%', height: '100%', borderRadius: 30 },
-  storyFallback: { flex: 1, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
-  storyInitials: { color: '#FFFFFF', fontWeight: '800', fontSize: 16 },
-  storyInitialsMine: { color: blue },
-  storyName: { marginTop: 6, fontSize: 12, color: ink, fontWeight: '600' },
+  universitySection: { backgroundColor: '#FFFFFF', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: line },
+  profileCard: { marginHorizontal: 12, marginTop: 10, marginBottom: 8, padding: 12, borderRadius: 14, backgroundColor: '#F8FAFC', borderWidth: StyleSheet.hairlineWidth, borderColor: '#DCE3EC', flexDirection: 'row', alignItems: 'center', gap: 12 },
+  profileAvatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#4F46E5', alignItems: 'center', justifyContent: 'center' },
+  profileAvatarText: { color: '#FFFFFF', fontSize: 15, fontWeight: '800' },
+  onlineIndicator: { position: 'absolute', width: 12, height: 12, borderRadius: 6, right: 0, bottom: 0, borderWidth: 2, borderColor: '#F8FAFC', backgroundColor: '#22C55E' },
+  profileCopy: { flex: 1, gap: 3 },
+  profileNameRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 7 },
+  profileName: { color: ink, fontSize: 15, fontWeight: '800', flexShrink: 1 },
+  studentBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 10, backgroundColor: '#EAF0FF' },
+  studentBadgeText: { color: blue, fontSize: 10, fontWeight: '700' },
+  profileMeta: { color: muted, fontSize: 12 },
+  profileUniversity: { color: ink, fontSize: 12, fontWeight: '600', marginTop: 1 },
+  profileEdit: { width: 30, height: 36, alignItems: 'center', justifyContent: 'center' },
+  universityIntro: { paddingHorizontal: 14, paddingTop: 8 },
+  universityTitle: { color: ink, fontSize: 15, fontWeight: '800' },
+  universityHint: { color: muted, fontSize: 12, marginTop: 2 },
   composer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -574,6 +639,9 @@ const styles = StyleSheet.create({
     borderTopColor: line,
     marginHorizontal: 8,
   },
+  emptyState: { alignItems: 'center', paddingHorizontal: 20, paddingVertical: 36, gap: 10, backgroundColor: '#FFFFFF' },
+  emptyTitle: { color: ink, fontSize: 15, fontWeight: '700', textAlign: 'center' },
+  emptyAction: { color: blue, fontSize: 13, fontWeight: '700' },
   action: { flex: 1, minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   actionText: { color: muted, fontWeight: '700', fontSize: 13 },
   actionTextOn: { color: blue },
@@ -599,6 +667,13 @@ const styles = StyleSheet.create({
   statBox: { flex: 1, alignItems: 'center', paddingVertical: 14 },
   statNumber: { color: ink, fontSize: 18, fontWeight: '800' },
   statLabel: { color: muted, fontSize: 12, marginTop: 2 },
+  settingsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 10, paddingHorizontal: 12, paddingVertical: 14, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: line },
+  settingsCopy: { flex: 1 },
+  settingsTitle: { color: ink, fontSize: 15, fontWeight: '800' },
+  settingsDescription: { color: muted, fontSize: 12, marginTop: 3 },
+  themeControl: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  themeChoice: { color: muted, fontSize: 11, fontWeight: '600' },
+  themeChoiceActive: { color: blue, fontWeight: '800' },
   tabBar: {
     flexDirection: 'row',
     backgroundColor: '#FFFFFF',
@@ -606,15 +681,7 @@ const styles = StyleSheet.create({
     borderTopColor: line,
     paddingTop: 6,
   },
-  tab: { flex: 1, alignItems: 'center', gap: 2, minHeight: 46 },
-  tabLabel: { color: muted, fontSize: 11, fontWeight: '600' },
-  tabLabelOn: { color: blue },
-  storyModal: { flex: 1, backgroundColor: '#050505' },
-  storyModalHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16 },
-  storyModalName: { color: '#FFFFFF', fontSize: 18, fontWeight: '800' },
-  closeLight: { color: '#FFFFFF', fontWeight: '700', fontSize: 16 },
-  storyBody: { flex: 1, justifyContent: 'center', padding: 28 },
-  storyCaption: { color: '#FFFFFF', fontSize: 26, lineHeight: 34, fontWeight: '700' },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 46 },
   commentModal: { flex: 1, backgroundColor: '#FFFFFF' },
   commentHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8 },
   closeDark: { color: blue, fontWeight: '700', fontSize: 16, paddingRight: 16 },

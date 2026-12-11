@@ -13,6 +13,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SymbolView } from 'expo-symbols';
 import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 const navy = '#142D4E';
 const blue = Colors.light.accent;
@@ -28,6 +30,8 @@ const conversations = [
 type ChatMessage = { id: string; from: 'me' | 'them'; text: string };
 
 export default function MessagesScreen() {
+  const colors = useTheme();
+  const styles = useThemedStyles(baseStyles);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [draft, setDraft] = useState('');
@@ -51,11 +55,11 @@ export default function MessagesScreen() {
         <View style={styles.header}>
           {activeConversation ? (
             <Pressable accessibilityRole="button" accessibilityLabel="Back to messages" onPress={() => setActiveId(null)} style={styles.backButton}>
-              <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} size={20} tintColor={navy} />
+              <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} size={20} tintColor={colors.text} />
             </Pressable>
           ) : (
             <Pressable accessibilityRole="button" accessibilityLabel="Back to Campuslink" onPress={() => router.back()} style={styles.backButton}>
-              <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} size={20} tintColor={navy} />
+              <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} size={20} tintColor={colors.text} />
             </Pressable>
           )}
           {activeConversation ? (
@@ -73,7 +77,7 @@ export default function MessagesScreen() {
             </View>
           )}
           <Pressable accessibilityRole="button" accessibilityLabel="Message options" style={styles.moreButton}>
-            <SymbolView name={{ ios: 'ellipsis', android: 'more_horiz', web: 'more_horiz' }} size={20} tintColor={muted} />
+            <SymbolView name={{ ios: 'ellipsis', android: 'more_horiz', web: 'more_horiz' }} size={20} tintColor={colors.textSecondary} />
           </Pressable>
         </View>
 
@@ -81,12 +85,12 @@ export default function MessagesScreen() {
           <ScrollView contentContainerStyle={styles.inboxContent} keyboardShouldPersistTaps="handled">
             <Text style={styles.inboxTitle}>Your conversations</Text>
             <View style={styles.searchBox}>
-              <SymbolView name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={17} tintColor={muted} />
+              <SymbolView name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={17} tintColor={colors.textSecondary} />
               <TextInput
                 accessibilityLabel="Search conversations"
                 onChangeText={setSearch}
                 placeholder="Search students"
-                placeholderTextColor="#8996A6"
+                placeholderTextColor={colors.textMuted}
                 style={styles.searchInput}
                 value={search}
               />
@@ -136,7 +140,7 @@ export default function MessagesScreen() {
                 onChangeText={setDraft}
                 onSubmitEditing={sendMessage}
                 placeholder="Write a message…"
-                placeholderTextColor="#8996A6"
+                placeholderTextColor={colors.textMuted}
                 returnKeyType="send"
                 style={styles.messageInput}
                 value={draft}
@@ -152,7 +156,7 @@ export default function MessagesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#F5F7FA' },
   keyboard: { flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center' },
   header: { minHeight: 64, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 15, gap: 10, backgroundColor: '#FFFFFF', borderBottomWidth: 1, borderBottomColor: border },
