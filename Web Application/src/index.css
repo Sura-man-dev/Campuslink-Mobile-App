@@ -1,0 +1,133 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', 'Noto Sans Ethiopic', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    color-scheme: light;
+    background-color: #f9fafb;
+    color: #09090b;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+    background-color: #030712;
+    color: #f4f4f5;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  * { box-sizing: border-box; }
+
+  ::selection {
+    background-color: #3b82f640;
+    color: inherit;
+  }
+}
+
+/* ─── Scrollbar ───────────────────────────────────── */
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 99px; }
+.dark ::-webkit-scrollbar-thumb { background: #3f3f46; }
+
+/* ─── Animations ──────────────────────────────────── */
+@keyframes campusModeEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.campus-mode-enter {
+  animation: campusModeEnter 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-slide-up {
+  animation: fadeUp 250ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, #f4f4f5 25%, #e4e4e7 50%, #f4f4f5 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+.dark .skeleton {
+  background: linear-gradient(90deg, #27272a 25%, #3f3f46 50%, #27272a 75%);
+  background-size: 200% 100%;
+}
+
+/* ─── Layout Helpers ──────────────────────────────── */
+.safe-area-pb { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* ─── Card elevation ──────────────────────────────── */
+.card {
+  background: white;
+  border: 1px solid #e4e4e7;
+  border-radius: 16px;
+  transition: box-shadow 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+.dark .card {
+  background: #09090b;
+  border-color: #27272a;
+}
+.card:hover {
+  box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+  border-color: #d4d4d8;
+}
+.dark .card:hover {
+  box-shadow: 0 4px 24px rgba(0,0,0,0.5);
+  border-color: #3f3f46;
+}
+
+/* ─── Post cards (tighter feel) ───────────────────── */
+.post-card {
+  background: white;
+  border: 1px solid #e4e4e7;
+  border-radius: 16px;
+  overflow: hidden;
+  transition: box-shadow 150ms ease, border-color 150ms ease;
+}
+.dark .post-card {
+  background: #09090b;
+  border-color: #27272a;
+}
+.post-card:hover {
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+}
+.dark .post-card:hover {
+  box-shadow: 0 4px 24px rgba(0,0,0,0.5);
+  border-color: #3f3f46;
+}
+
+/* ─── Reduced motion ──────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
