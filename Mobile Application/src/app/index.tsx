@@ -3,9 +3,10 @@ import { SymbolView } from 'expo-symbols';
 import { Link } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Colors } from '@/constants/theme';
 
 const navy = '#142D4E';
-const blue = '#1877F2';
+const blue = Colors.light.accent;
 const green = '#2E8B57';
 const muted = '#66758A';
 

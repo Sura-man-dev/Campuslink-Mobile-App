@@ -1,14 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Bell,
-  ChevronDown,
   Compass,
   Menu,
   MessageCircle,
-  Settings,
+  Repeat2,
   ShoppingBag,
   Users,
-  Zap,
 } from 'lucide-react';
 import { t } from '../i18n/translations';
 import { AppLanguage, UserProfile, WorkspaceMode } from '../types/campus';
@@ -28,8 +26,6 @@ interface WorkspaceHeaderProps {
   onOpenMessages: () => void;
   onOpenCart: () => void;
   onOpenProfile: () => void;
-  onOpenSettings: () => void;
-  onOpenDesignSystem: () => void;
 }
 
 const MODES: Array<{
@@ -50,7 +46,7 @@ const MODES: Array<{
   },
   {
     id: 'marketplace',
-    label: 'Market',
+    label: 'Marketplace',
     desc: 'Buy, sell & campus stores',
     icon: ShoppingBag,
     color: 'text-teal-500',
@@ -58,7 +54,7 @@ const MODES: Array<{
   },
   {
     id: 'lostfound',
-    label: 'Radar',
+    label: 'Lost & Found',
     desc: 'Lost & found board',
     icon: Compass,
     color: 'text-amber-500',
@@ -86,15 +82,11 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({
   onOpenMessages,
   onOpenCart,
   onOpenProfile,
-  onOpenSettings,
-  onOpenDesignSystem,
 }) => {
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const switcherRef = useRef<HTMLDivElement>(null);
 
   const current = MODES.find((m) => m.id === activeMode) ?? MODES[0];
-  const CurrentIcon = current.icon;
-
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (switcherRef.current && !switcherRef.current.contains(e.target as Node)) {
@@ -122,27 +114,26 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({
             </button>
           )}
 
-          {/* Mode switcher button */}
+          {/* Platform switcher */}
           <div className="relative">
             <button
               type="button"
               onClick={() => setSwitcherOpen((v) => !v)}
               aria-expanded={switcherOpen}
-              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-sm font-semibold transition-all cursor-pointer ${
+              aria-haspopup="menu"
+              aria-label={`Switch platform. Current platform: ${current.label}`}
+              title={`Switch platform · ${current.label}`}
+              className={`inline-flex items-center justify-center w-10 h-10 rounded-xl border transition-all cursor-pointer ${
                 switcherOpen
                   ? 'bg-zinc-100 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-600'
                   : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 dark:hover:border-zinc-600'
               }`}
             >
-              <span className={`w-6 h-6 rounded-lg flex items-center justify-center ${current.activeCls} shadow-sm`}>
-                <CurrentIcon className="w-3.5 h-3.5" />
-              </span>
-              <span className="hidden sm:inline">{current.label}</span>
-              <ChevronDown className={`w-3.5 h-3.5 text-zinc-400 transition-transform duration-150 ${switcherOpen ? 'rotate-180' : ''}`} />
+              <Repeat2 className="w-5 h-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
             </button>
 
             {switcherOpen && (
-              <div className="absolute left-0 top-full mt-2 w-64 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-2xl shadow-xl shadow-zinc-900/10 dark:shadow-black/40 p-2 z-50 animate-slide-up">
+              <div role="menu" aria-label="Switch platform" className="absolute left-0 top-full mt-2 w-64 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-2xl shadow-xl shadow-zinc-900/10 dark:shadow-black/40 p-2 z-50 animate-slide-up">
                 <p className="px-3 py-1.5 text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
                   Switch Platform
                 </p>
@@ -154,6 +145,8 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({
                       key={mode.id}
                       type="button"
                       onClick={() => { onSelectMode(mode.id); setSwitcherOpen(false); }}
+                      role="menuitemradio"
+                      aria-checked={isActive}
                       className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all cursor-pointer ${
                         isActive
                           ? 'bg-zinc-100 dark:bg-zinc-800'
@@ -191,26 +184,6 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({
 
         {/* Right: actions */}
         <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
-          {/* Design system (desktop only) */}
-          <button
-            type="button"
-            onClick={onOpenDesignSystem}
-            title="Mobile UI"
-            className="hidden lg:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all cursor-pointer"
-          >
-            <Zap className="w-3.5 h-3.5" />
-            <span>Mobile UI</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenSettings}
-            title="Settings"
-            className="p-2 rounded-xl text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all cursor-pointer"
-          >
-            <Settings className="w-4 h-4" />
-          </button>
-
           {/* Notifications */}
           <button
             type="button"

@@ -62,7 +62,7 @@ import {
 import { countUnreadNotifications, generateHandoverCode } from './utils/campusLogic';
 
 export default function App() {
-  const [screen, setScreen] = useState<AppScreen>('landing');
+  const [screen, setScreen] = useState<AppScreen>('workspace');
   const [authTab, setAuthTab] = useState<AuthTab>('login');
   const [currentUser, setCurrentUser] = useState<UserProfile>(DEMO_USERS.student);
   const [activeMode, setActiveMode] = useState<WorkspaceMode>('social');
@@ -687,15 +687,12 @@ export default function App() {
             onOpenMessages={() => setMessagesOpen(true)}
             onOpenCart={() => setCartOpen(true)}
             onOpenProfile={() => setProfileOpen(true)}
-            onOpenSettings={() => setSettingsOpen(true)}
-            onOpenDesignSystem={() => setDesignSystemOpen(true)}
           />
 
           {activeMode === 'social' ? (
             <div className="max-w-[1440px] w-full mx-auto flex flex-1">
               <WorkspaceSidebar
                 user={currentUser}
-                activeMode={activeMode}
                 activeSection={activeSection}
                 language={language}
                 collapsed={sidebarCollapsed}
@@ -706,7 +703,6 @@ export default function App() {
                 internshipsCount={internships.length}
                 mobileOpen={mobileSidebarOpen}
                 onSelectSection={setActiveSection}
-                onSelectMode={handleSwitchMode}
                 onPrimaryAction={handleSidebarPrimaryAction}
                 onOpenProfile={() => setProfileOpen(true)}
                 onOpenSettings={() => setSettingsOpen(true)}
@@ -907,7 +903,6 @@ export default function App() {
                         onChangeTheme={setTheme}
                         onChangeLanguage={setLanguage}
                         onToggleSidebarCollapsed={setSidebarCollapsed}
-                        onSelectMode={handleSwitchMode}
                         onOpenSettings={() => setSettingsOpen(true)}
                         onOpenDesignSystem={() => setDesignSystemOpen(true)}
                         onOpenProfile={() => setProfileOpen(true)}

@@ -4,9 +4,10 @@ import { BrandMark } from '@/components/brand-mark';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Colors } from '@/constants/theme';
 
 const navy = '#142D4E';
-const blue = '#1877F2';
+const blue = Colors.light.accent;
 const muted = '#66758A';
 
 export default function VerifyScreen() {

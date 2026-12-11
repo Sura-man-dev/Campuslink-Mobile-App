@@ -1,0 +1,18 @@
+{
+  "name": "campuslink-app",
+  "private": true,
+  "workspaces": [
+    "Web Application",
+    "Mobile Application"
+  ],
+  "scripts": {
+    "dev": "npm run dev:web",
+    "dev:web": "npm run dev --workspace=campuslink-web",
+    "dev:mobile": "npm run start --workspace=campuslinkapp",
+    "build:web": "npm run build --workspace=campuslink-web",
+    "test:web": "npm test --workspace=campuslink-web",
+    "typecheck:web": "npm run typecheck --workspace=campuslink-web",
+    "lint:mobile": "npm run lint --workspace=campuslinkapp",
+    "typecheck:mobile": "npm exec --workspace=campuslinkapp -- tsc --noEmit"
+  }
+}

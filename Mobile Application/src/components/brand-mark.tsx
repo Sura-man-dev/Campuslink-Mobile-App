@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
+import { Colors } from '@/constants/theme';
 
 type BrandMarkProps = {
   size?: number;
@@ -6,7 +7,7 @@ type BrandMarkProps = {
   glyphColor?: string;
 };
 
-export function BrandMark({ size = 36, color = '#1877F2', glyphColor = '#FFFFFF' }: BrandMarkProps) {
+export function BrandMark({ size = 36, color = Colors.light.accent, glyphColor = '#FFFFFF' }: BrandMarkProps) {
   return (
     <View
       accessibilityRole="image"

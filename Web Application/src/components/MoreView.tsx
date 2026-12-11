@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   Building2,
-  Compass,
   Globe,
   LogOut,
   Monitor,
@@ -9,14 +8,12 @@ import {
   PanelLeft,
   PanelLeftClose,
   Settings,
-  ShoppingBag,
   Smartphone,
   Sun,
-  Users,
 } from 'lucide-react';
 import { ETHIOPIAN_UNIVERSITIES } from '../data/seedData';
 import { getUniversityDisplayName, t } from '../i18n/translations';
-import { AppLanguage, AppTheme, UserProfile, WorkspaceMode } from '../types/campus';
+import { AppLanguage, AppTheme, UserProfile } from '../types/campus';
 
 interface MoreViewProps {
   user: UserProfile;
@@ -26,7 +23,6 @@ interface MoreViewProps {
   onChangeTheme: (theme: AppTheme) => void;
   onChangeLanguage: (language: AppLanguage) => void;
   onToggleSidebarCollapsed: (collapsed: boolean) => void;
-  onSelectMode: (mode: WorkspaceMode) => void;
   onOpenSettings: () => void;
   onOpenDesignSystem: () => void;
   onOpenProfile: () => void;
@@ -41,7 +37,6 @@ export const MoreView: React.FC<MoreViewProps> = ({
   onChangeTheme,
   onChangeLanguage,
   onToggleSidebarCollapsed,
-  onSelectMode,
   onOpenSettings,
   onOpenDesignSystem,
   onOpenProfile,
@@ -184,60 +179,6 @@ export const MoreView: React.FC<MoreViewProps> = ({
           </div>
         </div>
       </section>
-
-      {/* Platform Switcher Cards */}
-      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5">
-        <h2 className="font-display text-base font-bold text-zinc-950 dark:text-white">
-          {t(language, 'switchPlatformHeading')}
-        </h2>
-        <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
-          {user.name} ({user.handle})
-        </p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
-          <button
-            type="button"
-            onClick={() => onSelectMode('social')}
-            className="text-left p-4 rounded-xl bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800 hover:border-blue-600 dark:hover:border-blue-500 transition-colors cursor-pointer"
-          >
-            <Users className="w-5 h-5 text-blue-600 dark:text-blue-400 mb-2" />
-            <p className="font-display font-bold text-sm text-zinc-950 dark:text-white">
-              {t(language, 'modeSocial')}
-            </p>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
-              {t(language, 'modeSocialDesc')}
-            </p>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onSelectMode('marketplace')}
-            className="text-left p-4 rounded-xl bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800 hover:border-blue-600 dark:hover:border-blue-500 transition-colors cursor-pointer"
-          >
-            <ShoppingBag className="w-5 h-5 text-blue-600 dark:text-blue-400 mb-2" />
-            <p className="font-display font-bold text-sm text-zinc-950 dark:text-white">
-              {t(language, 'modeMarketplace')}
-            </p>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
-              {t(language, 'modeMarketplaceDesc')}
-            </p>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onSelectMode('lostfound')}
-            className="text-left p-4 rounded-xl bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800 hover:border-blue-600 dark:hover:border-blue-500 transition-colors cursor-pointer"
-          >
-            <Compass className="w-5 h-5 text-blue-600 dark:text-blue-400 mb-2" />
-            <p className="font-display font-bold text-sm text-zinc-950 dark:text-white">
-              {t(language, 'modeLostFound')}
-            </p>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
-              {t(language, 'modeLostFoundDesc')}
-            </p>
-          </button>
-        </div>
-      </div>
 
       {/* Ethiopian Universities Directory */}
       <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5">

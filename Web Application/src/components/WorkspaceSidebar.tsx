@@ -15,12 +15,11 @@ import {
 } from 'lucide-react';
 import { ETHIOPIAN_UNIVERSITIES } from '../data/seedData';
 import { getUniversityDisplayName, t } from '../i18n/translations';
-import { AppLanguage, SidebarSection, UserProfile, WorkspaceMode } from '../types/campus';
+import { AppLanguage, SidebarSection, UserProfile } from '../types/campus';
 import { UserAvatar } from './UserAvatar';
 
 interface WorkspaceSidebarProps {
   user: UserProfile;
-  activeMode: WorkspaceMode;
   activeSection: SidebarSection;
   language: AppLanguage;
   collapsed: boolean;
@@ -31,7 +30,6 @@ interface WorkspaceSidebarProps {
   internshipsCount: number;
   mobileOpen: boolean;
   onSelectSection: (section: SidebarSection) => void;
-  onSelectMode: (mode: WorkspaceMode) => void;
   onPrimaryAction: () => void;
   onOpenProfile: () => void;
   onOpenSettings: () => void;
@@ -40,7 +38,6 @@ interface WorkspaceSidebarProps {
 
 export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
   user,
-  activeMode,
   activeSection,
   language,
   collapsed,
@@ -51,7 +48,6 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
   internshipsCount,
   mobileOpen,
   onSelectSection,
-  onSelectMode,
   onPrimaryAction,
   onOpenProfile,
   onOpenSettings,
@@ -162,43 +158,25 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={() => { onOpenSettings(); onCloseMobile(); }}
+            title={rail ? t(language, 'navSettings') : undefined}
+            className={`w-full flex items-center rounded-xl text-sm text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 hover:text-zinc-900 dark:hover:text-white transition-all cursor-pointer ${
+              rail ? 'justify-center px-0 py-3' : 'ml-4 w-[calc(100%-1rem)] gap-3 border-l border-zinc-200 dark:border-zinc-700 pl-4 pr-3 py-2'
+            }`}
+          >
+            <Settings className="w-4 h-4 shrink-0" />
+            {!rail && <span>{t(language, 'navSettings')}</span>}
+          </button>
         </nav>
 
-        {/* Settings shortcut */}
+        {/* Workspace identity */}
         {!rail && (
           <div className="mt-4 pt-4 border-t border-zinc-100 dark:border-zinc-800">
-            <button
-              type="button"
-              onClick={() => { onOpenSettings(); onCloseMobile(); }}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 hover:text-zinc-900 dark:hover:text-white transition-all cursor-pointer"
-            >
-              <Settings className="w-4 h-4 shrink-0" />
-              <span>{t(language, 'navSettings')}</span>
-            </button>
             <p className="mt-3 px-3 text-[11px] text-zinc-400 dark:text-zinc-600">
               CampusLink · {userUni?.shortName ?? 'Ethiopia'}
             </p>
-          </div>
-        )}
-
-        {/* Mobile mode switcher */}
-        {isMobile && (
-          <div className="mt-4 pt-4 border-t border-zinc-100 dark:border-zinc-800 space-y-1">
-            <p className="px-3 text-[11px] font-bold text-zinc-400 uppercase tracking-widest mb-2">Switch Platform</p>
-            {(['social', 'marketplace', 'lostfound'] as const).map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => { onSelectMode(mode); onCloseMobile(); }}
-                className={`w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium cursor-pointer transition-all ${
-                  activeMode === mode
-                    ? 'bg-blue-600 text-white font-semibold'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800'
-                }`}
-              >
-                {mode === 'social' ? '🌐 Social Feed' : mode === 'marketplace' ? '🛍 Campus Market' : '🔍 Lost & Found'}
-              </button>
-            ))}
           </div>
         )}
       </div>

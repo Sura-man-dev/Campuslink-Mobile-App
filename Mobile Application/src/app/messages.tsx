@@ -12,9 +12,10 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SymbolView } from 'expo-symbols';
+import { Colors } from '@/constants/theme';
 
 const navy = '#142D4E';
-const blue = '#1877F2';
+const blue = Colors.light.accent;
 const muted = '#66758A';
 const border = '#E3E9EF';
 

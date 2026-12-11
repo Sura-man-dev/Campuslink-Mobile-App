@@ -13,8 +13,10 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BrandMark } from '@/components/brand-mark';
+import { Colors } from '@/constants/theme';
 
-const blue = '#1877F2';
+const blue = Colors.light.accent;
+const blueSoft = Colors.light.accentSoft;
 const ink = '#050505';
 const muted = '#65676B';
 const line = '#CED0D4';
@@ -299,7 +301,7 @@ const styles = StyleSheet.create({
   pillTextOn: { color: '#FFFFFF' },
   zones: { gap: 8 },
   zone: { minHeight: 32, paddingHorizontal: 12, borderRadius: 8, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
-  zoneOn: { backgroundColor: '#E7F3FF' },
+  zoneOn: { backgroundColor: blueSoft },
   zoneText: { color: muted, fontWeight: '700', fontSize: 13 },
   zoneTextOn: { color: blue },
   notice: { color: blue, fontSize: 13 },

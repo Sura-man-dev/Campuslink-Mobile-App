@@ -14,8 +14,10 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BrandMark } from '@/components/brand-mark';
+import { Colors } from '@/constants/theme';
 
-const blue = '#1877F2';
+const blue = Colors.light.accent;
+const blueSoft = Colors.light.accentSoft;
 const ink = '#050505';
 const muted = '#65676B';
 const line = '#CED0D4';
@@ -38,7 +40,7 @@ type Post = {
 };
 
 const stories = [
-  { id: 'you', name: 'Your story', initials: 'JD', color: '#1877F2', mine: true },
+  { id: 'you', name: 'Your story', initials: 'JD', color: blue, mine: true },
   { id: 'maya', name: 'Maya', initials: 'MC', color: '#7B2CBF', image: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=80' },
   { id: 'sam', name: 'Sam', initials: 'SO', color: '#E85D04' },
   { id: 'union', name: 'Union', initials: 'SU', color: '#087830' },
@@ -194,7 +196,7 @@ export function SocialFeed({ switcher }: SocialFeedProps) {
                     {item.image ? (
                       <Image source={{ uri: item.image }} style={styles.storyPhoto} contentFit="cover" />
                     ) : (
-                      <View style={[styles.storyFallback, { backgroundColor: item.mine ? '#E7F3FF' : item.color }]}>
+                      <View style={[styles.storyFallback, { backgroundColor: item.mine ? blueSoft : item.color }]}>
                         <Text style={[styles.storyInitials, item.mine && styles.storyInitialsMine]}>{item.initials}</Text>
                       </View>
                     )}
@@ -492,7 +494,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#E7F3FF',
+    backgroundColor: blueSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -531,7 +533,7 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: '#E7F3FF',
+    backgroundColor: blueSoft,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 8,
@@ -544,7 +546,7 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     minHeight: 34,
     borderRadius: 6,
-    backgroundColor: '#E7F3FF',
+    backgroundColor: blueSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -590,7 +592,7 @@ const styles = StyleSheet.create({
   alertRow: { flexDirection: 'row', gap: 10, paddingHorizontal: 12, paddingVertical: 12 },
   alertDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: blue, marginTop: 6 },
   menuProfile: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, marginBottom: 12 },
-  menuAvatar: { width: 72, height: 72, borderRadius: 36, backgroundColor: '#E7F3FF', alignItems: 'center', justifyContent: 'center' },
+  menuAvatar: { width: 72, height: 72, borderRadius: 36, backgroundColor: blueSoft, alignItems: 'center', justifyContent: 'center' },
   menuAvatarText: { color: blue, fontSize: 24, fontWeight: '800' },
   bio: { color: ink, fontSize: 15, lineHeight: 21, paddingHorizontal: 12 },
   statStrip: { flexDirection: 'row', marginTop: 16, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: line },

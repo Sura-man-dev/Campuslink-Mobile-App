@@ -13,8 +13,10 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BrandMark } from '@/components/brand-mark';
+import { Colors } from '@/constants/theme';
 
-const blue = '#1877F2';
+const blue = Colors.light.accent;
+const blueSoft = Colors.light.accentSoft;
 const canvas = '#F0F2F5';
 const ink = '#050505';
 const muted = '#65676B';
@@ -588,7 +590,7 @@ const styles = StyleSheet.create({
   totalLabel: { color: ink, fontSize: 16 },
   totalValue: { color: ink, fontSize: 20, fontWeight: '800' },
   yellowButton: { minHeight: 44, borderRadius: 8, backgroundColor: blue, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
-  orangeButton: { minHeight: 44, borderRadius: 8, backgroundColor: '#E7F3FF', alignItems: 'center', justifyContent: 'center', marginTop: 8 },
+  orangeButton: { minHeight: 44, borderRadius: 8, backgroundColor: blueSoft, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
   yellowText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15 },
   secondaryText: { color: blue, fontWeight: '700', fontSize: 15 },
   disabled: { opacity: 0.45 },
