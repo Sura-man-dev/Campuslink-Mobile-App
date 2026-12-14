@@ -208,7 +208,7 @@ export default function App() {
         universityShort:
           ETHIOPIAN_UNIVERSITIES.find((u) => u.id === currentUser.universityId)?.shortName ?? 'AAU',
         department: currentUser.departmentOrCategory,
-        academicYear: currentUser.studentOrLicenseId,
+        academicYear: '',
         skills: ['CampusLink Member'],
         bio: currentUser.bio,
         mutualConnections: peers.filter((p) => p.connected).length,
@@ -473,12 +473,6 @@ export default function App() {
     );
   };
 
-  const handleToggleBookmarkPost = (postId: string) => {
-    setPosts((prev) =>
-      prev.map((p) => (p.id === postId ? { ...p, bookmarkedByMe: !p.bookmarkedByMe } : p))
-    );
-  };
-
   const handleAddCommentPost = (postId: string, content: string) => {
     setPosts((prev) =>
       prev.map((p) =>
@@ -673,7 +667,7 @@ export default function App() {
       )}
 
       {screen === 'workspace' && (
-        <div className="min-h-screen pb-20 lg:pb-10 flex flex-col bg-zinc-50 dark:bg-black text-zinc-950 dark:text-zinc-100">
+        <div className={`min-h-screen pb-20 lg:pb-10 flex flex-col bg-zinc-50 dark:bg-black text-zinc-950 dark:text-zinc-100 ${activeMode === 'social' ? 'lg:h-screen lg:min-h-0 lg:overflow-hidden lg:pb-0' : ''}`}>
           <WorkspaceHeader
             user={currentUser}
             activeMode={activeMode}
@@ -690,7 +684,7 @@ export default function App() {
           />
 
           {activeMode === 'social' ? (
-            <div className="max-w-[1440px] w-full mx-auto flex flex-1">
+            <div className="max-w-[1440px] w-full mx-auto flex flex-1 lg:min-h-0 lg:overflow-hidden">
               <WorkspaceSidebar
                 user={currentUser}
                 activeSection={activeSection}
@@ -709,7 +703,7 @@ export default function App() {
                 onCloseMobile={() => setMobileSidebarOpen(false)}
               />
 
-              <main className="flex-1 min-w-0 px-3 sm:px-6">
+              <main className="flex-1 min-w-0 px-3 sm:px-6 lg:h-full lg:min-h-0 lg:overflow-y-auto">
                 <div key={`${activeSection}-social`} className="campus-mode-enter">
                   {activeSection === 'home' && (
                     <SocialFeedView
@@ -753,7 +747,6 @@ export default function App() {
                   {activeSection === 'create-post' && (
                     <CreatePostView
                       user={currentUser}
-                      communities={communities}
                       language={language}
                       initialMediaMode={createPostMediaMode}
                       onCancel={() => setActiveSection('home')}
@@ -1003,7 +996,6 @@ export default function App() {
         onClose={() => setSelectedPostId(null)}
         onToggleLike={handleToggleLikePost}
         onToggleShare={handleToggleSharePost}
-        onToggleBookmark={handleToggleBookmarkPost}
         onAddComment={handleAddCommentPost}
         onViewPersonProfile={(authorId) => setViewedPersonId(authorId)}
         onMessageAuthor={(post) =>

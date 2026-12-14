@@ -133,35 +133,6 @@ export const SocialFeedView: React.FC<SocialFeedViewProps> = ({
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 py-5">
       {/* Center Classic News Feed */}
       <div className="xl:col-span-8 space-y-4">
-        {/* Horizontal Side-Scroll Ethiopian Universities Strip */}
-        <section
-          aria-label={t(language, 'universitiesCountLabel')}
-          className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3 shadow-sm"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h1 className="font-display font-bold text-sm text-zinc-950 dark:text-white">
-                {selectedUniObj
-                  ? getUniversityDisplayName(selectedUniObj, language)
-                  : t(language, 'socialTitle')}
-              </h1>
-              <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
-                {t(language, 'socialSubtitle')}
-              </p>
-            </div>
-            <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400 tabular-nums shrink-0">
-              {visiblePosts.length}
-            </span>
-          </div>
-
-          <UniversityStrip
-            selectedUniversityId={selectedUniversityId}
-            onSelectUniversity={onSelectUniversity}
-            language={language}
-            itemCountsByUniversity={postCountsByUni}
-          />
-        </section>
-
         {/* Main Page `+` Create Post Launcher Card */}
         <section
           aria-label={t(language, 'createPostCta')}
@@ -221,6 +192,36 @@ export const SocialFeedView: React.FC<SocialFeedViewProps> = ({
               <span>{t(language, 'createPostCta')}</span>
             </button>
           </div>
+        </section>
+
+
+        {/* Horizontal Side-Scroll Ethiopian Universities Strip */}
+        <section
+          aria-label={t(language, 'universitiesCountLabel')}
+          className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3 shadow-sm"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h1 className="font-display font-bold text-sm text-zinc-950 dark:text-white">
+                {selectedUniObj
+                  ? getUniversityDisplayName(selectedUniObj, language)
+                  : t(language, 'socialTitle')}
+              </h1>
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
+                {t(language, 'socialSubtitle')}
+              </p>
+            </div>
+            <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400 tabular-nums shrink-0">
+              {visiblePosts.length}
+            </span>
+          </div>
+
+          <UniversityStrip
+            selectedUniversityId={selectedUniversityId}
+            onSelectUniversity={onSelectUniversity}
+            language={language}
+            itemCountsByUniversity={postCountsByUni}
+          />
         </section>
 
         {/* Media Filter + Sort + Topic Tabs */}

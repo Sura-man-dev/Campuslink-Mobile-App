@@ -603,12 +603,11 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
       {/* Product Detail Modal */}
       {selectedProduct && (
         <div
-          role="dialog"
-          aria-modal="true"
+          role="main"
           aria-label={selectedProduct.title}
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5"
+          className="fixed inset-0 z-50 bg-white dark:bg-zinc-950 overflow-y-auto"
         >
-          <div className="bg-white dark:bg-zinc-900 rounded-2xl max-w-4xl w-full border border-zinc-200 dark:border-zinc-800 overflow-hidden shadow-2xl max-h-[92vh] flex flex-col text-zinc-950 dark:text-white">
+          <div className="min-h-full w-full bg-white dark:bg-zinc-900 overflow-hidden flex flex-col text-zinc-950 dark:text-white">
             <div className="px-5 py-3.5 bg-zinc-50 dark:bg-black border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-4 shrink-0">
               <div className="flex items-center gap-2 text-xs font-mono text-zinc-500 dark:text-zinc-400">
                 <span>{selectedProduct.universityShort}</span>
@@ -624,10 +623,10 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedProduct(null)}
-                aria-label="Close product details"
-                className="p-1.5 rounded-xl text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-900 cursor-pointer"
+                aria-label="Back to marketplace"
+                className="px-3 py-2 rounded-xl text-sm font-semibold text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/40 cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                Back to marketplace
               </button>
             </div>
 

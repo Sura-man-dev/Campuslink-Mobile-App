@@ -1,4 +1,6 @@
 import { Image } from 'expo-image';
+import { router } from 'expo-router';
+import * as ImagePicker from 'expo-image-picker';
 import { SymbolView } from 'expo-symbols';
 import { useMemo, useState, type ReactNode } from 'react';
 import {
@@ -15,6 +17,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { BrandLockup } from '@/components/brand-lockup';
 import { UniversityFilter } from '@/components/feed/university-filter';
 import { Colors } from '@/constants/theme';
+import { ETHIOPIAN_UNIVERSITIES } from '@/data/universities';
 import { useTheme } from '@/hooks/use-theme';
 import { useThemedStyles } from '@/hooks/use-themed-styles';
 
@@ -93,11 +96,12 @@ const zones = ['All', 'Library', 'Union', 'Sports', 'Halls'] as const;
 
 type LostFoundProps = {
   switcher: ReactNode;
+  reporterName: string;
   selectedUniversityId: string;
   onSelectUniversity: (universityId: string) => void;
 };
 
-export function LostFound({ switcher, selectedUniversityId, onSelectUniversity }: LostFoundProps) {
+export function LostFound({ switcher, reporterName, selectedUniversityId, onSelectUniversity }: LostFoundProps) {
   const colors = useTheme();
   const styles = useThemedStyles(baseStyles);
   const insets = useSafeAreaInsets();
@@ -107,10 +111,12 @@ export function LostFound({ switcher, selectedUniversityId, onSelectUniversity }
   const [query, setQuery] = useState('');
   const [saved, setSaved] = useState<string[]>([]);
   const [composerOpen, setComposerOpen] = useState(false);
+  const [selectedItem, setSelectedItem] = useState<LostItem | null>(null);
   const [kind, setKind] = useState<'Lost' | 'Found'>('Lost');
   const [title, setTitle] = useState('');
   const [place, setPlace] = useState('');
   const [detail, setDetail] = useState('');
+  const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
 
   const visible = useMemo(
@@ -133,8 +139,8 @@ export function LostFound({ switcher, selectedUniversityId, onSelectUniversity }
   );
 
   const publish = () => {
-    if (!title.trim() || !place.trim()) {
-      setNotice('Add a title and where it was last seen.');
+    if (!title.trim() || !place.trim() || !photoUri) {
+      setNotice('Add an item name, campus location and photo to continue.');
       return;
     }
     setItems((current) => [
@@ -147,17 +153,58 @@ export function LostFound({ switcher, selectedUniversityId, onSelectUniversity }
         zone: 'Union',
         time: 'Just now',
         detail: detail.trim() || 'Posted by a student on campus.',
-        image: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&q=80',
-        contact: 'Jordan Davis',
+        image: photoUri,
+        contact: reporterName,
       },
       ...current,
     ]);
     setTitle('');
     setPlace('');
     setDetail('');
+    setPhotoUri(null);
     setComposerOpen(false);
     setNotice('Your post is live for students on campus.');
   };
+
+  if (selectedItem) {
+    return (
+      <SafeAreaView style={styles.safe} edges={['top']}>
+        <View style={styles.detailPageHead}>
+          <Pressable accessibilityRole="button" onPress={() => setSelectedItem(null)} style={styles.detailBackButton}>
+            <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} size={18} tintColor={blue} />
+            <Text style={styles.detailsLinkText}>Back to lost & found</Text>
+          </Pressable>
+          <Text style={styles.detailPageLabel}>ITEM DETAILS</Text>
+        </View>
+        <ScrollView contentContainerStyle={styles.detailContent} showsVerticalScrollIndicator={false}>
+          <Image source={{ uri: selectedItem.image }} style={styles.detailPhoto} contentFit="cover" accessibilityLabel={selectedItem.title} />
+          <View style={styles.detailStatusRow}>
+            <Text style={[styles.badge, selectedItem.kind === 'Found' && styles.badgeFound]}>{selectedItem.kind.toUpperCase()} ITEM</Text>
+            <Text style={styles.time}>{selectedItem.time}</Text>
+          </View>
+          <Text style={styles.detailTitle}>{selectedItem.title}</Text>
+          <Text style={styles.detailPlace}>{selectedItem.place}</Text>
+          <Text style={styles.detailUniversity}>{ETHIOPIAN_UNIVERSITIES.find((university) => university.id === selectedItem.universityId)?.name ?? 'Campus'}</Text>
+          <Text style={styles.detailDescription}>{selectedItem.detail}</Text>
+          <View style={styles.reporterCard}>
+            <View style={styles.reporterAvatar}><Text style={styles.reporterInitial}>{selectedItem.contact.slice(0, 1).toUpperCase()}</Text></View>
+            <View style={styles.reporterCopy}>
+              <Text style={styles.reporterLabel}>Reported by</Text>
+              <Text style={styles.reporterName}>{selectedItem.contact}</Text>
+            </View>
+          </View>
+          <Pressable accessibilityRole="button" onPress={() => {
+            const item = selectedItem;
+            setSelectedItem(null);
+            router.push({ pathname: '/messages', params: { recipientName: item.contact, context: `Regarding the ${item.kind.toLowerCase()} ${item.title}` } });
+          }} style={styles.messageReporter}>
+            <SymbolView name={{ ios: 'bubble.left.fill', android: 'chat', web: 'chat' }} size={17} tintColor="#FFFFFF" />
+            <Text style={styles.messageReporterText}>Message the reporter</Text>
+          </Pressable>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -229,16 +276,24 @@ export function LostFound({ switcher, selectedUniversityId, onSelectUniversity }
           const kept = saved.includes(item.id);
           return (
             <View key={item.id} style={styles.card}>
-              <Image source={{ uri: item.image }} style={styles.photo} contentFit="cover" accessibilityLabel={item.title} />
+              <Pressable accessibilityRole="button" accessibilityLabel={`View details for ${item.title}`} onPress={() => setSelectedItem(item)}>
+                <Image source={{ uri: item.image }} style={styles.photo} contentFit="cover" accessibilityLabel={item.title} />
+              </Pressable>
               <View style={styles.cardBody}>
                 <View style={styles.cardTop}>
                   <Text style={[styles.badge, item.kind === 'Found' && styles.badgeFound]}>{item.kind.toUpperCase()}</Text>
                   <Text style={styles.time}>{item.time}</Text>
                 </View>
-                <Text style={styles.title}>{item.title}</Text>
+                <Pressable accessibilityRole="button" onPress={() => setSelectedItem(item)}>
+                  <Text style={styles.title}>{item.title}</Text>
+                </Pressable>
                 <Text style={styles.place}>{item.place}</Text>
                 <Text style={styles.detail}>{item.detail}</Text>
                 <Text style={styles.contact}>Posted by {item.contact}</Text>
+                <Pressable accessibilityRole="button" onPress={() => setSelectedItem(item)} style={styles.detailsLink}>
+                  <Text style={styles.detailsLinkText}>View item details</Text>
+                  <SymbolView name={{ ios: 'arrow.right', android: 'arrow_forward', web: 'arrow_forward' }} size={15} tintColor={blue} />
+                </Pressable>
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => {
@@ -265,6 +320,7 @@ export function LostFound({ switcher, selectedUniversityId, onSelectUniversity }
               <Text style={styles.close}>Close</Text>
             </Pressable>
           </View>
+          <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <View style={styles.kindRow}>
             {(['Lost', 'Found'] as const).map((item) => (
               <Pressable key={item} accessibilityRole="button" onPress={() => setKind(item)} style={[styles.pill, kind === item && styles.pillOn]}>
@@ -285,12 +341,23 @@ export function LostFound({ switcher, selectedUniversityId, onSelectUniversity }
             style={[styles.input, styles.inputTall]}
             value={detail}
           />
+          <Text style={styles.label}>Item photo <Text style={styles.required}>Required</Text></Text>
+          <Pressable accessibilityRole="button" onPress={async () => {
+            const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [4, 3], quality: 0.85 });
+            if (!result.canceled) setPhotoUri(result.assets[0].uri);
+          }} style={styles.photoPicker}>
+            <SymbolView name={{ ios: 'camera.fill', android: 'photo_camera', web: 'photo_camera' }} size={20} tintColor={blue} />
+            <Text style={styles.photoPickerText}>{photoUri ? 'Change item photo' : 'Choose a clear photo of the item'}</Text>
+          </Pressable>
+          {photoUri ? <Image source={{ uri: photoUri }} style={styles.photoPreview} contentFit="cover" accessibilityLabel="Selected item photo" /> : null}
           {notice ? <Text style={styles.notice}>{notice}</Text> : null}
           <Pressable accessibilityRole="button" onPress={publish} style={[styles.action, styles.actionOn, { marginBottom: Math.max(insets.bottom, 16) }]}>
             <Text style={styles.actionTextOn}>Publish for students</Text>
           </Pressable>
+          </ScrollView>
         </SafeAreaView>
       </Modal>
+
     </SafeAreaView>
   );
 }
@@ -350,6 +417,8 @@ const baseStyles = StyleSheet.create({
   place: { color: ink, fontSize: 14, marginTop: 4 },
   detail: { color: muted, fontSize: 14, lineHeight: 20, marginTop: 6 },
   contact: { color: muted, fontSize: 12, marginTop: 8 },
+  detailsLink: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 10 },
+  detailsLinkText: { color: blue, fontSize: 13, fontWeight: '800' },
   action: {
     marginTop: 12,
     minHeight: 40,
@@ -364,6 +433,7 @@ const baseStyles = StyleSheet.create({
   actionTextOn: { color: '#FFFFFF', fontWeight: '800' },
   empty: { color: muted, textAlign: 'center', marginTop: 20 },
   modal: { flex: 1, backgroundColor: '#FFFFFF', padding: 16 },
+  modalContent: { flexGrow: 1 },
   modalHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
   modalTitle: { color: ink, fontSize: 22, fontWeight: '800' },
   close: { color: blue, fontWeight: '700', fontSize: 16 },
@@ -380,4 +450,26 @@ const baseStyles = StyleSheet.create({
     fontSize: 16,
   },
   inputTall: { minHeight: 96, textAlignVertical: 'top', paddingTop: 12 },
+  required: { color: '#B42318', fontSize: 11, fontWeight: '600' },
+  photoPicker: { minHeight: 54, borderWidth: 1, borderStyle: 'dashed', borderColor: blue, borderRadius: 10, backgroundColor: '#F4F8FD', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 9, marginBottom: 12 },
+  photoPickerText: { color: blue, fontWeight: '700', fontSize: 13 },
+  photoPreview: { width: '100%', height: 150, borderRadius: 10, marginBottom: 12, backgroundColor: '#E4E6EB' },
+  detailContent: { paddingBottom: 30 },
+  detailPageHead: { minHeight: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: line, backgroundColor: '#FFFFFF' },
+  detailBackButton: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  detailPageLabel: { color: muted, fontSize: 10, fontWeight: '800', letterSpacing: 1 },
+  detailPhoto: { width: '100%', height: 250, borderRadius: 14, backgroundColor: '#E4E6EB', marginBottom: 18 },
+  detailStatusRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  detailTitle: { color: ink, fontSize: 26, lineHeight: 32, fontWeight: '800', marginTop: 10 },
+  detailPlace: { color: blue, fontSize: 15, fontWeight: '700', marginTop: 8 },
+  detailUniversity: { color: muted, fontSize: 13, marginTop: 4 },
+  detailDescription: { color: muted, fontSize: 15, lineHeight: 23, marginTop: 15 },
+  reporterCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, backgroundColor: '#F5F7FA', borderRadius: 12, marginTop: 24 },
+  reporterAvatar: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: '#E3ECF8' },
+  reporterInitial: { color: blue, fontWeight: '800', fontSize: 16 },
+  reporterCopy: { flex: 1 },
+  reporterLabel: { color: muted, fontSize: 11 },
+  reporterName: { color: ink, fontSize: 14, fontWeight: '800', marginTop: 2 },
+  messageReporter: { minHeight: 50, backgroundColor: blue, borderRadius: 12, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 9, marginTop: 14 },
+  messageReporterText: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
 });

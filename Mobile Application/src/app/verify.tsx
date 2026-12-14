@@ -23,7 +23,7 @@ export default function VerifyScreen() {
           <Link href="/" asChild>
             <Pressable accessibilityRole="button" style={styles.brandRow}>
               <BrandMark />
-              <Text style={styles.brandName}>campuslink</Text>
+              <Text style={[styles.brandName, styles.brandAccent]}>ampuslink</Text>
             </Pressable>
           </Link>
 
@@ -76,10 +76,11 @@ const baseStyles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#F6F8FA' },
   scrollContent: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24, paddingVertical: 28 },
   content: { width: '100%', maxWidth: 430 },
-  brandRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 10, marginBottom: 54 },
+  brandRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 2, marginBottom: 54 },
   brandMark: { width: 36, height: 36, borderRadius: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: '#2E8B57', marginRight: 9 },
   brandMarkText: { color: '#FFFFFF', fontSize: 24, lineHeight: 28, fontWeight: '700' },
   brandName: { color: navy, fontSize: 20, fontWeight: '700', letterSpacing: -0.7 },
+  brandAccent: { color: blue },
   verifyIcon: { width: 54, height: 54, borderRadius: 8, backgroundColor: '#E8F1FC', alignItems: 'center', justifyContent: 'center', marginBottom: 20 },
   verifyIconText: { color: blue, fontSize: 28, fontWeight: '700' },
   eyebrow: { color: blue, fontSize: 10, fontWeight: '700', letterSpacing: 1.2, marginBottom: 8 },

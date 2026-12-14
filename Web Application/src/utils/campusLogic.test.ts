@@ -171,7 +171,7 @@ test('calculateCartSummary computes ETB subtotal with bulk tiers, capped escrow 
   assert.equal(summary.subtotalEtb, 42500);
   assert.equal(summary.campusEscrowFeeEtb, 250);
   assert.equal(summary.totalEtb, 42750);
-  assert.equal(formatEtb(summary.totalEtb), '42,750 ETB');
+  assert.equal(formatEtb(summary.totalEtb), 'ETB 42,750');
 });
 
 test('handover code generation and verification handles case-insensitive input', () => {
@@ -192,26 +192,29 @@ test('validateAuthForm catches missing registration fields and accepts valid inp
   const invalidRegister = validateAuthForm({
     tab: 'register',
     role: 'student',
-    fullName: 'A',
+    firstName: 'A',
+    lastName: '',
     email: 'not-an-email',
     password: '123',
     universityId: '',
-    studentOrLicenseId: '12',
+    departmentOrCategory: '',
   });
   assert.equal(invalidRegister.valid, false);
   assert.ok(invalidRegister.errors.email);
   assert.ok(invalidRegister.errors.password);
-  assert.ok(invalidRegister.errors.fullName);
-  assert.ok(invalidRegister.errors.studentOrLicenseId);
+  assert.ok(invalidRegister.errors.firstName);
+  assert.ok(invalidRegister.errors.lastName);
+  assert.ok(invalidRegister.errors.departmentOrCategory);
 
   const validLogin = validateAuthForm({
     tab: 'login',
     role: 'student',
-    fullName: '',
+    firstName: '',
+    lastName: '',
     email: 'selamawit.tadesse@aau.edu.et',
     password: 'campuspass',
     universityId: 'aau',
-    studentOrLicenseId: '',
+    departmentOrCategory: '',
   });
   assert.equal(validLogin.valid, true);
 });

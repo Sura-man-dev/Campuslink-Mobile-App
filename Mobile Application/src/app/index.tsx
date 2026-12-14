@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { BrandMark } from '@/components/brand-mark';
 
 const navy = '#142D4E';
 const blue = Colors.light.accent;
@@ -48,10 +49,8 @@ export function WelcomeScreen() {
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.content}>
           <View style={styles.brandRow}>
-            <View style={styles.brandMark}>
-              <Text style={styles.brandMarkText}>c</Text>
-            </View>
-            <Text style={styles.brandName}>campuslink</Text>
+            <BrandMark size={38} />
+            <Text style={[styles.brandName, styles.brandAccent]}>ampuslink</Text>
             <Text style={styles.brandCaption}>STUDENT COMMUNITY</Text>
           </View>
 
@@ -157,6 +156,7 @@ const baseStyles = StyleSheet.create({
   },
   brandMarkText: { color: '#FFFFFF', fontSize: 24, lineHeight: 28, fontWeight: '700' },
   brandName: { color: navy, fontSize: 20, fontWeight: '700', letterSpacing: -0.7 },
+  brandAccent: { color: blue },
   brandCaption: { color: muted, fontSize: 9, fontWeight: '700', letterSpacing: 0.8, marginLeft: 'auto' },
   photoWrap: {
     height: 380,

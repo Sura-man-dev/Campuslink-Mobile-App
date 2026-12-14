@@ -19,7 +19,6 @@ import {
 import {
   CAMPUS_ZONES,
   ETHIOPIAN_UNIVERSITIES,
-  PRODUCT_TEXTBOOKS_IMAGE,
 } from '../data/seedData';
 import { getUniversityDisplayName, t } from '../i18n/translations';
 import {
@@ -172,6 +171,10 @@ export const LostFoundView: React.FC<LostFoundViewProps> = ({
 
   const handleReportSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!reportImageUrl) {
+      setReportError('Add a clear photo of the item before publishing.');
+      return;
+    }
     const validation = validateLostFoundReport({
       title: reportTitle,
       locationDetail: reportLocation,
@@ -623,12 +626,11 @@ export const LostFoundView: React.FC<LostFoundViewProps> = ({
       {/* Case Dossier Modal */}
       {selectedCase && (
         <div
-          role="dialog"
-          aria-modal="true"
+          role="main"
           aria-label={`Case details for ${selectedCase.title}`}
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5"
+          className="fixed inset-0 z-50 bg-white dark:bg-zinc-950 overflow-y-auto"
         >
-          <div className="bg-white dark:bg-zinc-900 rounded-2xl max-w-3xl w-full border border-zinc-200 dark:border-zinc-800 overflow-hidden shadow-2xl max-h-[92vh] flex flex-col text-zinc-950 dark:text-white">
+          <div className="min-h-full w-full bg-white dark:bg-zinc-900 overflow-hidden flex flex-col text-zinc-950 dark:text-white">
             <div className="px-5 py-3.5 bg-zinc-50 dark:bg-black border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-2 text-xs font-mono">
                 <span className="font-bold uppercase">{selectedCase.status}</span>
@@ -640,10 +642,10 @@ export const LostFoundView: React.FC<LostFoundViewProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedCase(null)}
-                aria-label="Close case details"
-                className="p-1.5 rounded-xl text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-900 cursor-pointer"
+                aria-label="Back to lost and found"
+                className="px-3 py-2 rounded-xl text-sm font-semibold text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/40 cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                Back to lost and found
               </button>
             </div>
 
@@ -834,6 +836,7 @@ export const LostFoundView: React.FC<LostFoundViewProps> = ({
               </div>
 
               <div>
+                <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-2">Item photo <span className="text-red-500">Required</span></p>
                 <input
                   ref={photoInputRef}
                   type="file"
@@ -866,16 +869,7 @@ export const LostFoundView: React.FC<LostFoundViewProps> = ({
                       <ImageIcon className="w-4 h-4" aria-hidden="true" />
                       <span>Upload Photo</span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setReportImageUrl(PRODUCT_TEXTBOOKS_IMAGE);
-                        setReportImageName('Sample textbook & calculator');
-                      }}
-                      className="px-3 py-2 text-xs font-medium text-zinc-600 dark:text-zinc-400 cursor-pointer"
-                    >
-                      + Sample Photo
-                    </button>
+                    <span className="text-xs text-zinc-500">Use a clear photo so students can identify it.</span>
                   </div>
                 )}
               </div>

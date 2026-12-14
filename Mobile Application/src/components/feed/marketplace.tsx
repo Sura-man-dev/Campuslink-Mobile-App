@@ -13,7 +13,9 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BrandLockup } from '@/components/brand-lockup';
+import { UniversityFilter } from '@/components/feed/university-filter';
 import { Colors } from '@/constants/theme';
+import { ETHIOPIAN_UNIVERSITIES } from '@/data/universities';
 import { useTheme } from '@/hooks/use-theme';
 import { useThemedStyles } from '@/hooks/use-themed-styles';
 
@@ -32,6 +34,7 @@ type Product = {
   rating: number;
   reviews: number;
   category: string;
+  universityId: string;
   image: string;
   seller: string;
   sellerKind: 'Student' | 'Company';
@@ -44,11 +47,12 @@ const catalog: Product[] = [
   {
     id: 'laptop',
     title: 'CampusBook Air 13, student edition',
-    price: 749,
-    was: 899,
+    price: 74900,
+    was: 89900,
     rating: 4.6,
     reviews: 128,
     category: 'Electronics',
+    universityId: 'aau',
     image: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=80',
     seller: 'Campus Tech',
     sellerKind: 'Company',
@@ -59,11 +63,12 @@ const catalog: Product[] = [
   {
     id: 'books',
     title: 'Biology textbook set, year 2',
-    price: 18,
-    was: 64,
+    price: 1800,
+    was: 6400,
     rating: 4.8,
     reviews: 22,
     category: 'Books',
+    universityId: 'aau',
     image: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=900&q=80',
     seller: 'Ella Morgan',
     sellerKind: 'Student',
@@ -74,10 +79,11 @@ const catalog: Product[] = [
   {
     id: 'headphones',
     title: 'Wireless headphones, campus collection',
-    price: 89,
+    price: 8900,
     rating: 4.4,
     reviews: 86,
     category: 'Electronics',
+    universityId: 'astu',
     image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80',
     seller: 'Campus Tech',
     sellerKind: 'Company',
@@ -88,10 +94,11 @@ const catalog: Product[] = [
   {
     id: 'lamp',
     title: 'Desk lamp for dorm rooms',
-    price: 12,
+    price: 1200,
     rating: 4.2,
     reviews: 14,
     category: 'Dorm',
+    universityId: 'ju',
     image: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=900&q=80',
     seller: 'Noah Williams',
     sellerKind: 'Student',
@@ -102,11 +109,12 @@ const catalog: Product[] = [
   {
     id: 'hoodie',
     title: 'University hoodie, size M',
-    price: 24,
-    was: 42,
+    price: 2400,
+    was: 4200,
     rating: 4.7,
     reviews: 41,
     category: 'Fashion',
+    universityId: 'aau',
     image: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=80',
     seller: 'Union Store',
     sellerKind: 'Company',
@@ -117,10 +125,11 @@ const catalog: Product[] = [
   {
     id: 'kettle',
     title: 'Compact kettle, halls approved',
-    price: 16,
+    price: 1600,
     rating: 4.3,
     reviews: 19,
     category: 'Dorm',
+    universityId: 'astu',
     image: 'https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=900&q=80',
     seller: 'Priya Shah',
     sellerKind: 'Student',
@@ -140,11 +149,14 @@ type Order = { id: string; title: string; total: number; status: string; address
 
 type MarketplaceProps = {
   switcher: ReactNode;
+  selectedUniversityId: string;
+  memberUniversityId: string;
+  onSelectUniversity: (universityId: string) => void;
 };
 
-const money = (value: number) => `£${value.toFixed(2)}`;
+const money = (value: number) => `ETB ${Math.round(value).toLocaleString('en-US')}`;
 
-export function Marketplace({ switcher }: MarketplaceProps) {
+export function Marketplace({ switcher, selectedUniversityId, memberUniversityId, onSelectUniversity }: MarketplaceProps) {
   const colors = useTheme();
   const styles = useThemedStyles(baseStyles);
   const insets = useSafeAreaInsets();
@@ -154,7 +166,7 @@ export function Marketplace({ switcher }: MarketplaceProps) {
   const [tab, setTab] = useState<MarketTab>('home');
   const [cart, setCart] = useState<CartLine[]>([]);
   const [orders, setOrders] = useState<Order[]>([
-    { id: 'CL-2041', title: 'Desk organiser', total: 9, status: 'Out for campus delivery', address: 'North Halls, Room 214' },
+    { id: 'CL-2041', title: 'Desk organiser', total: 900, status: 'Out for campus delivery', address: 'North Halls, Room 214' },
   ]);
   const [selected, setSelected] = useState<Product | null>(null);
   const [address, setAddress] = useState<Address>('North Halls, Room 214');
@@ -172,12 +184,20 @@ export function Marketplace({ switcher }: MarketplaceProps) {
       products.filter((product) => {
         const matchesCategory =
           category === 'All' || (category === 'Deals' ? product.deal : product.category === category);
+        const matchesUniversity = selectedUniversityId === 'all' || product.universityId === selectedUniversityId;
         const haystack = `${product.title} ${product.seller} ${product.category}`.toLowerCase();
-        return matchesCategory && haystack.includes(query.trim().toLowerCase());
+        return matchesCategory && matchesUniversity && haystack.includes(query.trim().toLowerCase());
       }),
-    [category, products, query]
+    [category, products, query, selectedUniversityId]
   );
   const shownProducts = tab === 'deals' ? visible.filter((item) => item.deal) : visible;
+  const itemCountsByUniversity = useMemo(
+    () => products.reduce<Record<string, number>>((counts, product) => {
+      counts[product.universityId] = (counts[product.universityId] ?? 0) + 1;
+      return counts;
+    }, {}),
+    [products]
+  );
 
   const cartCount = cart.reduce((sum, line) => sum + line.qty, 0);
   const cartProducts = cart
@@ -249,6 +269,7 @@ export function Marketplace({ switcher }: MarketplaceProps) {
         rating: 5,
         reviews: 0,
         category: 'Dorm',
+        universityId: selectedUniversityId === 'all' ? memberUniversityId : selectedUniversityId,
         image: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80',
         seller: storeLive || 'Selamawit Tadesse',
         sellerKind: storeLive ? 'Company' : 'Student',
@@ -264,6 +285,54 @@ export function Marketplace({ switcher }: MarketplaceProps) {
     setTab('home');
     setNotice('Listing is live for students on campus.');
   };
+
+  if (selected && !checkoutOpen) {
+    return (
+      <SafeAreaView style={styles.detailSafe} edges={['top']}>
+        <View style={styles.detailPageHead}>
+          <Pressable accessibilityRole="button" onPress={() => setSelected(null)} style={styles.detailBackButton}>
+            <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} size={18} tintColor={blue} />
+            <Text style={styles.back}>Back to marketplace</Text>
+          </Pressable>
+          <Text style={styles.detailPageLabel}>LISTING DETAILS</Text>
+        </View>
+        <ScrollView contentContainerStyle={styles.detail} showsVerticalScrollIndicator={false}>
+          <Image source={{ uri: selected.image }} style={styles.detailImage} contentFit="cover" accessibilityLabel={selected.title} />
+          <Text style={styles.detailUniversity}>{ETHIOPIAN_UNIVERSITIES.find((university) => university.id === selected.universityId)?.name ?? 'Campus'} · {selected.category}</Text>
+          <Text style={styles.detailTitle}>{selected.title}</Text>
+          <Text style={styles.rating}>{'★'.repeat(Math.round(selected.rating))} {selected.rating} · {selected.reviews} ratings</Text>
+          <Text style={styles.detailPrice}>{money(selected.price)}</Text>
+          <Text style={styles.delivery}>Campus delivery available · Get it {selected.delivery.toLowerCase()}</Text>
+          <Text style={styles.description}>{selected.description}</Text>
+          <View style={styles.buyBox}>
+            <Text style={styles.buyPrice}>{money(selected.price)}</Text>
+            <Text style={styles.delivery}>Deliver to {address}</Text>
+            <View style={styles.sellerBox}>
+              <View style={styles.sellerIcon}>
+                <SymbolView name={{ ios: 'storefront.fill', android: 'storefront', web: 'storefront' }} size={18} tintColor={blue} />
+              </View>
+              <View style={styles.sellerCopy}>
+                <Text style={styles.sellerTitle}>{selected.seller}</Text>
+                <Text style={styles.seller}>{selected.sellerKind} seller · campuslink marketplace</Text>
+              </View>
+            </View>
+            <Text style={styles.purchaseNote}>Campus pickup and delivery · Follow orders in the Orders tab</Text>
+            <Pressable accessibilityRole="button" onPress={() => addToCart(selected.id)} style={styles.yellowButton}>
+              <Text style={styles.yellowText}>Add to basket</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => {
+              addToCart(selected.id);
+              setSelected(null);
+              setCheckoutOpen(true);
+            }} style={styles.orangeButton}>
+              <Text style={styles.secondaryText}>Buy now</Text>
+            </Pressable>
+            {notice ? <Text style={styles.noticeDark}>{notice}</Text> : null}
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -308,6 +377,18 @@ export function Marketplace({ switcher }: MarketplaceProps) {
             </Pressable>
           </View>
 
+          <View style={styles.universitySection}>
+            <View style={styles.universityIntro}>
+              <Text style={styles.universityTitle}>Shop by university</Text>
+              <Text style={styles.universityHint}>Listings and campus sellers near your community</Text>
+            </View>
+            <UniversityFilter
+              selectedUniversityId={selectedUniversityId}
+              onSelectUniversity={onSelectUniversity}
+              itemCounts={itemCountsByUniversity}
+            />
+          </View>
+
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categories}>
             {categories.map((item) => {
               const active = (tab === 'deals' ? 'Deals' : category) === item;
@@ -342,6 +423,7 @@ export function Marketplace({ switcher }: MarketplaceProps) {
                 {product.deal ? <View style={styles.dealBadge}><Text style={styles.dealBadgeText}>CAMPUS DEAL</Text></View> : null}
                 <View style={styles.cardBody}>
                   <Text numberOfLines={2} style={styles.productTitle}>{product.title}</Text>
+                  <Text style={styles.seller}>{ETHIOPIAN_UNIVERSITIES.find((university) => university.id === product.universityId)?.shortName ?? 'Campus'} · {product.category}</Text>
                   <Text style={styles.rating}>{'★'.repeat(Math.round(product.rating))}{'☆'.repeat(5 - Math.round(product.rating))} {product.reviews}</Text>
                   <Text style={styles.price}>{money(product.price)}</Text>
                   {product.was ? <Text style={styles.was}>List: {money(product.was)}</Text> : null}
@@ -466,53 +548,6 @@ export function Marketplace({ switcher }: MarketplaceProps) {
         })}
       </View>
 
-      <Modal animationType="slide" visible={selected != null} onRequestClose={() => setSelected(null)}>
-        <SafeAreaView style={styles.detailSafe}>
-          <ScrollView contentContainerStyle={styles.detail}>
-            <Pressable accessibilityRole="button" onPress={() => setSelected(null)}>
-              <Text style={styles.back}>Back to results</Text>
-            </Pressable>
-            {selected ? (
-              <>
-                <Image source={{ uri: selected.image }} style={styles.detailImage} contentFit="cover" accessibilityLabel={selected.title} />
-                <Text style={styles.detailTitle}>{selected.title}</Text>
-                <Text style={styles.rating}>{'★'.repeat(Math.round(selected.rating))} {selected.rating} · {selected.reviews} ratings</Text>
-                <Text style={styles.detailPrice}>{money(selected.price)}</Text>
-                <Text style={styles.delivery}>Campus delivery available · Get it {selected.delivery.toLowerCase()}</Text>
-                <Text style={styles.description}>{selected.description}</Text>
-                <View style={styles.buyBox}>
-                  <Text style={styles.buyPrice}>{money(selected.price)}</Text>
-                  <Text style={styles.delivery}>Deliver to {address}</Text>
-                  <View style={styles.sellerBox}>
-                    <View style={styles.sellerIcon}>
-                      <SymbolView name={{ ios: 'storefront.fill', android: 'storefront', web: 'storefront' }} size={18} tintColor={blue} />
-                    </View>
-                    <View style={styles.sellerCopy}>
-                      <Text style={styles.sellerTitle}>{selected.seller}</Text>
-                      <Text style={styles.seller}>{selected.sellerKind} seller · Campuslink marketplace</Text>
-                    </View>
-                  </View>
-                  <Text style={styles.purchaseNote}>Campus pickup and delivery · Follow orders in the Orders tab</Text>
-                  <Pressable accessibilityRole="button" onPress={() => addToCart(selected.id)} style={styles.yellowButton}>
-                    <Text style={styles.yellowText}>Add to basket</Text>
-                  </Pressable>
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => {
-                      addToCart(selected.id);
-                      setCheckoutOpen(true);
-                    }}
-                    style={styles.orangeButton}>
-                    <Text style={styles.secondaryText}>Buy now</Text>
-                  </Pressable>
-                  {notice ? <Text style={styles.noticeDark}>{notice}</Text> : null}
-                </View>
-              </>
-            ) : null}
-          </ScrollView>
-        </SafeAreaView>
-      </Modal>
-
       <Modal animationType="slide" visible={checkoutOpen} onRequestClose={() => setCheckoutOpen(false)}>
         <SafeAreaView style={styles.detailSafe}>
           <View style={styles.checkout}>
@@ -552,7 +587,7 @@ export function Marketplace({ switcher }: MarketplaceProps) {
             </Pressable>
             <Text style={[styles.accountLabel, { marginTop: 22 }]}>Student listing</Text>
             <TextInput onChangeText={setListingTitle} placeholder="Item title" placeholderTextColor={colors.textMuted} style={styles.field} value={listingTitle} />
-            <TextInput keyboardType="decimal-pad" onChangeText={setListingPrice} placeholder="Price" placeholderTextColor={colors.textMuted} style={styles.field} value={listingPrice} />
+                <TextInput keyboardType="decimal-pad" onChangeText={setListingPrice} placeholder="Price in ETB" placeholderTextColor={colors.textMuted} style={styles.field} value={listingPrice} />
             <Pressable accessibilityRole="button" onPress={createListing} style={styles.yellowButton}>
               <Text style={styles.yellowText}>Publish listing</Text>
             </Pressable>
@@ -610,6 +645,10 @@ const baseStyles = StyleSheet.create({
   bannerCopy: { color: muted, fontSize: 14, lineHeight: 20, marginTop: 8 },
   bannerButton: { alignSelf: 'flex-start', marginTop: 14, backgroundColor: blue, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 8 },
   bannerButtonText: { color: '#FFFFFF', fontWeight: '800' },
+  universitySection: { backgroundColor: '#FFFFFF', borderRadius: 12, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: line },
+  universityIntro: { paddingHorizontal: 12, paddingBottom: 8 },
+  universityTitle: { color: ink, fontSize: 14, fontWeight: '800' },
+  universityHint: { color: muted, fontSize: 11, marginTop: 2 },
   categories: { paddingHorizontal: 12, gap: 8, paddingBottom: 8 },
   category: { minHeight: 34, paddingHorizontal: 12, borderRadius: 16, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
   categoryOn: { backgroundColor: blue },
@@ -676,6 +715,10 @@ const baseStyles = StyleSheet.create({
   tabBadge: { position: 'absolute', top: 0, right: 2, minWidth: 15, height: 15, borderRadius: 8, backgroundColor: '#DC2626', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
   tabBadgeText: { color: '#FFFFFF', fontSize: 9, lineHeight: 11, fontWeight: '800' },
   detailSafe: { flex: 1, backgroundColor: '#FFFFFF' },
+  detailPageHead: { minHeight: 56, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: line },
+  detailBackButton: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  detailPageLabel: { color: muted, fontSize: 10, fontWeight: '800', letterSpacing: 1 },
+  detailUniversity: { color: blue, fontSize: 12, fontWeight: '800', marginTop: 14 },
   detail: { padding: 16, paddingBottom: 32 },
   back: { color: blue, fontWeight: '700', marginBottom: 12 },
   detailImage: { width: '100%', height: 300, backgroundColor: canvas, borderRadius: 14 },

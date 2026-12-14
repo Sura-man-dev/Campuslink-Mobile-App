@@ -41,7 +41,7 @@ export default function LoginScreen() {
             <Link href="/" asChild>
               <Pressable accessibilityRole="button" style={styles.brandRow}>
                 <BrandMark />
-                <Text style={styles.brandName}>campuslink</Text>
+                <Text style={[styles.brandName, styles.brandAccent]}>ampuslink</Text>
               </Pressable>
             </Link>
 
@@ -140,10 +140,11 @@ const baseStyles = StyleSheet.create({
   keyboardView: { flex: 1 },
   scrollContent: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24, paddingVertical: 28 },
   content: { width: '100%', maxWidth: 430 },
-  brandRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 10, marginBottom: 38 },
+  brandRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 2, marginBottom: 38 },
   brandMark: { width: 36, height: 36, borderRadius: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: green, marginRight: 9 },
   brandMarkText: { color: '#FFFFFF', fontSize: 24, lineHeight: 28, fontWeight: '700' },
   brandName: { color: navy, fontSize: 20, fontWeight: '700', letterSpacing: -0.7 },
+  brandAccent: { color: blue },
   heading: { marginBottom: 22 },
   eyebrow: { color: green, fontSize: 10, fontWeight: '700', letterSpacing: 1.3, marginBottom: 9 },
   title: { color: navy, fontSize: 29, lineHeight: 36, fontWeight: '700', letterSpacing: -0.7 },

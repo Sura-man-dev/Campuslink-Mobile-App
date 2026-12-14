@@ -338,7 +338,7 @@ export function calculateCartSummary(cart: CartItem[]): CartSummary {
 }
 
 export function formatEtb(amount: number): string {
-  return `${new Intl.NumberFormat('en-US').format(Math.round(amount))} ETB`;
+  return `ETB ${new Intl.NumberFormat('en-US').format(Math.round(amount))}`;
 }
 
 export function generateHandoverCode(universityShort: string, seedNumber: number): string {
@@ -359,11 +359,12 @@ export function verifyHandoverCode(expectedCode: string, enteredCode: string): b
 export interface AuthFormInput {
   tab: AuthTab;
   role: AccountRole;
-  fullName: string;
+  firstName: string;
+  lastName: string;
   email: string;
   password: string;
   universityId: string;
-  studentOrLicenseId: string;
+  departmentOrCategory: string;
 }
 
 export interface AuthValidationResult {
@@ -380,25 +381,22 @@ export function validateAuthForm(input: AuthFormInput): AuthValidationResult {
     errors.email = 'Enter a valid university or business email address.';
   }
 
-  if (input.password.trim().length < 6) {
-    errors.password = 'Password must be at least 6 characters.';
+  if (input.password.trim().length < 8) {
+    errors.password = 'Password must be at least 8 characters.';
   }
 
   if (input.tab === 'register') {
-    if (input.fullName.trim().length < 2) {
-      errors.fullName =
-        input.role === 'vendor'
-          ? 'Enter your company or shop name.'
-          : 'Enter your full student name.';
+    if (input.firstName.trim().length < 2) {
+      errors.firstName = 'Enter your first name.';
+    }
+    if (input.lastName.trim().length < 2) {
+      errors.lastName = 'Enter your last name.';
     }
     if (!input.universityId) {
       errors.universityId = 'Select your primary university campus.';
     }
-    if (input.studentOrLicenseId.trim().length < 4) {
-      errors.studentOrLicenseId =
-        input.role === 'vendor'
-          ? 'Enter your business license or campus booth ID.'
-          : 'Enter your student ID number (e.g. AAU/ETS/1428/14).';
+    if (input.departmentOrCategory.trim().length < 2) {
+      errors.departmentOrCategory = 'Enter your department or field of study.';
     }
   }
 

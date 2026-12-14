@@ -1,9 +1,8 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import {
-  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -27,12 +26,7 @@ const ink = '#050505';
 const muted = '#65676B';
 const line = '#CED0D4';
 const canvas = '#F0F2F5';
-const profile = {
-  name: 'Selamawit Tadesse',
-  initials: 'ST',
-  course: 'Software Engineering · Year 4',
-  universityId: 'aau',
-};
+type CampusProfile = { name: string; department: string; universityId: string; email: string };
 
 type Comment = { id: string; name: string; text: string };
 
@@ -119,6 +113,7 @@ type SocialTab = 'home' | 'friends' | 'groups' | 'alerts' | 'menu';
 
 type SocialFeedProps = {
   switcher: ReactNode;
+  profile: CampusProfile;
   selectedUniversityId: string;
   onSelectUniversity: (universityId: string) => void;
   colorScheme: AppColorScheme;
@@ -127,6 +122,7 @@ type SocialFeedProps = {
 
 export function SocialFeed({
   switcher,
+  profile,
   colorScheme,
   onChangeColorScheme,
   selectedUniversityId,
@@ -141,8 +137,10 @@ export function SocialFeed({
   const [liked, setLiked] = useState<string[]>([]);
   const [activePost, setActivePost] = useState<Post | null>(null);
   const [commentDraft, setCommentDraft] = useState('');
+  const commentInputRef = useRef<TextInput>(null);
   const [notice, setNotice] = useState('');
   const [friends, setFriends] = useState<string[]>([]);
+  const initials = profile.name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase() || 'CL';
 
   const visiblePosts = useMemo(
     () => posts.filter((post) => selectedUniversityId === 'all' || post.universityId === selectedUniversityId),
@@ -157,6 +155,7 @@ export function SocialFeed({
   );
 
   const profileUniversity = ETHIOPIAN_UNIVERSITIES.find((item) => item.id === profile.universityId);
+  const activePostUniversity = ETHIOPIAN_UNIVERSITIES.find((item) => item.id === activePost?.universityId);
 
   const publish = () => {
     const text = draft.trim();
@@ -168,13 +167,13 @@ export function SocialFeed({
       {
         id: `me-${Date.now()}`,
         name: profile.name,
-        initials: profile.initials,
-        meta: profile.course,
+        initials,
+        meta: profile.department,
         time: 'Just now',
         text,
         likes: 0,
         shares: 0,
-        universityId: selectedUniversityId === 'all' ? 'aau' : selectedUniversityId,
+        universityId: profile.universityId,
         comments: [],
       },
       ...current,
@@ -188,6 +187,12 @@ export function SocialFeed({
     setLiked((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
   };
 
+  const sharePost = (id: string) => {
+    setPosts((current) => current.map((post) => (post.id === id ? { ...post, shares: post.shares + 1 } : post)));
+    setActivePost((post) => (post?.id === id ? { ...post, shares: post.shares + 1 } : post));
+    setNotice('Post shared with your campus community.');
+  };
+
   const addComment = () => {
     const text = commentDraft.trim();
     if (!activePost || !text) return;
@@ -198,6 +203,69 @@ export function SocialFeed({
     setActivePost((post) => (post ? { ...post, comments: [...post.comments, comment] } : post));
     setCommentDraft('');
   };
+
+  if (activePost) {
+    return (
+      <SafeAreaView style={styles.commentModal} edges={['top']}>
+        <View style={styles.commentHead}>
+          <Pressable accessibilityRole="button" onPress={() => setActivePost(null)} style={styles.detailBackButton}>
+            <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} size={18} tintColor={blue} />
+            <Text style={styles.detailBackText}>Back to feed</Text>
+          </Pressable>
+          <Text style={styles.detailPageLabel}>POST DETAILS</Text>
+        </View>
+        <ScrollView contentContainerStyle={styles.commentList} showsVerticalScrollIndicator={false}>
+          <View style={styles.detailPostAuthor}>
+            <View style={styles.avatar}><Text style={styles.avatarText}>{activePost.initials}</Text></View>
+            <View style={styles.postAuthor}>
+              <Text style={styles.authorName}>{activePost.name}</Text>
+              <Text style={styles.authorMeta}>{activePost.meta}</Text>
+              <Text style={styles.authorMeta}>{activePostUniversity?.shortName ?? 'Campus'} · {activePost.time}</Text>
+            </View>
+            <Pressable accessibilityRole="button" onPress={() => {
+              const authorName = activePost.name;
+              setActivePost(null);
+              router.push({ pathname: '/messages', params: { recipientName: authorName, context: 'Replying to your campus post' } });
+            }} style={styles.messageAuthorButton}>
+              <SymbolView name={{ ios: 'bubble.left.fill', android: 'chat', web: 'chat' }} size={16} tintColor={blue} />
+              <Text style={styles.messageAuthorText}>Message</Text>
+            </Pressable>
+          </View>
+          {activePost.image ? <Image source={{ uri: activePost.image }} style={styles.detailPostImage} contentFit="cover" accessibilityLabel={activePost.imageLabel} /> : null}
+          <Text style={styles.detailPostText}>{activePost.text}</Text>
+          <View style={styles.detailPostStats}>
+            <Text style={styles.statText}>👍 {activePost.likes} likes</Text>
+            <Text style={styles.statText}>{activePost.comments.length} comments · {activePost.shares} shares</Text>
+          </View>
+          <View style={styles.actions}>
+            <Pressable accessibilityRole="button" onPress={() => toggleLike(activePost.id)} style={styles.action}>
+              <SymbolView name={{ ios: 'hand.thumbsup.fill', android: 'thumb_up', web: 'thumb_up' }} size={17} tintColor={liked.includes(activePost.id) ? blue : muted} />
+              <Text style={[styles.actionText, liked.includes(activePost.id) && styles.actionTextOn]}>{liked.includes(activePost.id) ? 'Liked' : 'Like'}</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => commentInputRef.current?.focus()} style={styles.action}>
+              <SymbolView name={{ ios: 'bubble.left', android: 'chat_bubble_outline', web: 'chat_bubble_outline' }} size={17} tintColor={muted} />
+              <Text style={styles.actionText}>Comment</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => sharePost(activePost.id)} style={styles.action}>
+              <SymbolView name={{ ios: 'arrowshape.turn.up.right', android: 'share', web: 'share' }} size={17} tintColor={muted} />
+              <Text style={styles.actionText}>Share</Text>
+            </Pressable>
+          </View>
+          <Text style={styles.detailCommentsTitle}>Comments</Text>
+          {activePost.comments.length ? activePost.comments.map((comment) => (
+            <View key={comment.id} style={styles.commentBubble}>
+              <Text style={styles.authorName}>{comment.name}</Text>
+              <Text style={styles.postText}>{comment.text}</Text>
+            </View>
+          )) : <Text style={styles.authorMeta}>No comments yet. Start the thread.</Text>}
+        </ScrollView>
+        <View style={[styles.commentComposer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+          <TextInput ref={commentInputRef} accessibilityLabel="Write a comment" onChangeText={setCommentDraft} placeholder="Write a comment…" placeholderTextColor={muted} style={styles.commentInput} value={commentDraft} />
+          <Pressable accessibilityRole="button" onPress={addComment} style={styles.postButton}><Text style={styles.postButtonText}>Send</Text></Pressable>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -223,7 +291,7 @@ export function SocialFeed({
           <>
             <View style={styles.profileCard}>
               <View style={styles.profileAvatar}>
-                <Text style={styles.profileAvatarText}>{profile.initials}</Text>
+                <Text style={styles.profileAvatarText}>{initials}</Text>
                 <View style={styles.onlineIndicator} />
               </View>
               <View style={styles.profileCopy}>
@@ -234,7 +302,8 @@ export function SocialFeed({
                     <Text style={styles.studentBadgeText}>Student</Text>
                   </View>
                 </View>
-                <Text numberOfLines={1} style={styles.profileMeta}>{profile.course}</Text>
+                <Text numberOfLines={1} style={styles.profileMeta}>{profile.department}</Text>
+                <Text numberOfLines={1} style={styles.profileMeta}>{profile.email}</Text>
                 <Text numberOfLines={1} style={styles.profileUniversity}>
                   {profileUniversity ? `${profileUniversity.shortName} · ${profileUniversity.name}` : 'Campus profile'}
                 </Text>
@@ -255,7 +324,7 @@ export function SocialFeed({
               />
             </View>
             <View style={styles.composer}>
-              <View style={styles.avatar}><Text style={styles.avatarText}>{profile.initials}</Text></View>
+              <View style={styles.avatar}><Text style={styles.avatarText}>{initials}</Text></View>
               <TextInput
                 accessibilityLabel="Create a post"
                 onChangeText={setDraft}
@@ -298,17 +367,21 @@ export function SocialFeed({
               const likeCount = post.likes + (isLiked ? 1 : 0);
               return (
                 <View key={post.id} style={styles.post}>
-                  <View style={styles.postHead}>
+                  <Pressable accessibilityRole="button" accessibilityLabel={`View post by ${post.name}`} onPress={() => setActivePost(post)} style={styles.postHead}>
                     <View style={styles.avatar}><Text style={styles.avatarText}>{post.initials}</Text></View>
                     <View style={styles.postAuthor}>
                       <Text style={styles.authorName}>{post.name}</Text>
                       <Text style={styles.authorMeta}>{post.meta}</Text>
                       <Text style={styles.postTime}>{post.time} · Students only</Text>
                     </View>
-                  </View>
-                  <Text style={styles.postText}>{post.text}</Text>
+                  </Pressable>
+                  <Pressable accessibilityRole="button" onPress={() => setActivePost(post)}>
+                    <Text style={styles.postText}>{post.text}</Text>
+                  </Pressable>
                   {post.image ? (
-                    <Image source={{ uri: post.image }} style={styles.postImage} contentFit="cover" accessibilityLabel={post.imageLabel} />
+                    <Pressable accessibilityRole="button" accessibilityLabel="Open post details" onPress={() => setActivePost(post)}>
+                      <Image source={{ uri: post.image }} style={styles.postImage} contentFit="cover" accessibilityLabel={post.imageLabel} />
+                    </Pressable>
                   ) : null}
                   <View style={styles.postStats}>
                     <Text style={styles.statText}>{likeCount > 0 ? `👍 ${likeCount}` : 'Be the first to like'}</Text>
@@ -330,6 +403,10 @@ export function SocialFeed({
                       <Text style={styles.actionText}>Share</Text>
                     </Pressable>
                   </View>
+                  <Pressable accessibilityRole="button" onPress={() => setActivePost(post)} style={styles.viewPostButton}>
+                    <Text style={styles.viewPostText}>View post details</Text>
+                    <SymbolView name={{ ios: 'arrow.right', android: 'arrow_forward', web: 'arrow_forward' }} size={15} tintColor={blue} />
+                  </Pressable>
                 </View>
               );
             })}
@@ -406,10 +483,11 @@ export function SocialFeed({
         {tab === 'menu' ? (
           <View style={styles.card}>
             <View style={styles.menuProfile}>
-              <View style={styles.menuAvatar}><Text style={styles.menuAvatarText}>{profile.initials}</Text></View>
+              <View style={styles.menuAvatar}><Text style={styles.menuAvatarText}>{initials}</Text></View>
               <View>
                 <Text style={styles.screenTitle}>{profile.name}</Text>
-                <Text style={styles.authorMeta}>{profile.course}</Text>
+                <Text style={styles.authorMeta}>{profile.department}</Text>
+                <Text style={styles.authorMeta}>{profile.email}</Text>
                 <Text style={styles.personMutual}>{profileUniversity?.name ?? 'Campuslink'}</Text>
               </View>
             </View>
@@ -465,42 +543,6 @@ export function SocialFeed({
         })}
       </View>
 
-      <Modal animationType="slide" visible={activePost != null} onRequestClose={() => setActivePost(null)}>
-        <SafeAreaView style={styles.commentModal}>
-          <View style={styles.commentHead}>
-            <Text style={styles.screenTitle}>Comments</Text>
-            <Pressable accessibilityRole="button" onPress={() => setActivePost(null)}>
-              <Text style={styles.closeDark}>Close</Text>
-            </Pressable>
-          </View>
-          <ScrollView contentContainerStyle={styles.commentList}>
-            <Text style={styles.postText}>{activePost?.text}</Text>
-            {activePost?.comments.length ? (
-              activePost.comments.map((comment) => (
-                <View key={comment.id} style={styles.commentBubble}>
-                  <Text style={styles.authorName}>{comment.name}</Text>
-                  <Text style={styles.postText}>{comment.text}</Text>
-                </View>
-              ))
-            ) : (
-              <Text style={styles.authorMeta}>No comments yet. Start the thread.</Text>
-            )}
-          </ScrollView>
-          <View style={[styles.commentComposer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
-            <TextInput
-              accessibilityLabel="Write a comment"
-              onChangeText={setCommentDraft}
-              placeholder="Write a comment…"
-              placeholderTextColor={muted}
-              style={styles.commentInput}
-              value={commentDraft}
-            />
-            <Pressable accessibilityRole="button" onPress={addComment} style={styles.postButton}>
-              <Text style={styles.postButtonText}>Send</Text>
-            </Pressable>
-          </View>
-        </SafeAreaView>
-      </Modal>
     </SafeAreaView>
   );
 }
@@ -624,6 +666,8 @@ const baseStyles = StyleSheet.create({
   authorName: { color: ink, fontWeight: '800', fontSize: 15 },
   authorMeta: { color: muted, fontSize: 12, marginTop: 1 },
   postTime: { color: muted, fontSize: 12, marginTop: 1 },
+  viewPostButton: { minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: line, marginHorizontal: 8 },
+  viewPostText: { color: blue, fontSize: 13, fontWeight: '800' },
   postText: { color: ink, fontSize: 15, lineHeight: 21, paddingHorizontal: 12, marginTop: 10 },
   postImage: { width: '100%', height: 220, marginTop: 10, backgroundColor: '#E4E6EB' },
   postStats: {
@@ -684,8 +728,18 @@ const baseStyles = StyleSheet.create({
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 46 },
   commentModal: { flex: 1, backgroundColor: '#FFFFFF' },
   commentHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8 },
+  detailBackButton: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 10 },
+  detailBackText: { color: blue, fontSize: 13, fontWeight: '800' },
+  detailPageLabel: { color: muted, fontSize: 10, fontWeight: '800', letterSpacing: 1, paddingRight: 12 },
   closeDark: { color: blue, fontWeight: '700', fontSize: 16, paddingRight: 16 },
   commentList: { padding: 16, gap: 12 },
+  detailPostAuthor: { flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 4 },
+  messageAuthorButton: { minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, borderWidth: 1, borderColor: blueSoft, borderRadius: 18 },
+  messageAuthorText: { color: blue, fontSize: 12, fontWeight: '800' },
+  detailPostImage: { width: '100%', height: 250, borderRadius: 12, backgroundColor: '#E4E6EB' },
+  detailPostText: { color: ink, fontSize: 16, lineHeight: 24 },
+  detailPostStats: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: line },
+  detailCommentsTitle: { color: ink, fontSize: 16, fontWeight: '800', marginTop: 6 },
   commentBubble: { backgroundColor: '#F0F2F5', borderRadius: 12, padding: 12 },
   commentComposer: { flexDirection: 'row', gap: 8, padding: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: line },
   commentInput: { flex: 1, minHeight: 42, borderRadius: 20, backgroundColor: '#F0F2F5', paddingHorizontal: 14, color: ink },

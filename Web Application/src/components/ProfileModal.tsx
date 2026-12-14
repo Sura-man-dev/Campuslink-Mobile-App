@@ -116,16 +116,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               </span>
             </div>
             <div className="flex justify-between gap-2">
-              <span className="text-zinc-500">ID / License</span>
-              <span className="font-mono font-semibold text-zinc-950 dark:text-white">
-                {user.studentOrLicenseId}
-              </span>
-            </div>
-            <div className="flex justify-between gap-2">
-              <span className="text-zinc-500">Focus</span>
-              <span className="font-medium text-zinc-800 dark:text-zinc-200 text-right">
-                {user.departmentOrCategory}
-              </span>
+              <span className="text-zinc-500">Department</span>
+              <span className="font-medium text-zinc-800 dark:text-zinc-200 text-right">{user.departmentOrCategory}</span>
             </div>
           </div>
 

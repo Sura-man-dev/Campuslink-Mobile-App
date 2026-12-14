@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -30,17 +30,37 @@ const conversations = [
 type ChatMessage = { id: string; from: 'me' | 'them'; text: string };
 
 export default function MessagesScreen() {
+  const params = useLocalSearchParams<{ recipientName?: string; context?: string }>();
+  const recipientName = typeof params.recipientName === 'string' ? params.recipientName : undefined;
+  const recipientContext = typeof params.context === 'string' ? params.context : undefined;
+  const itemConversation = recipientName ? {
+    id: 'item-reporter',
+    initials: recipientName.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase(),
+    name: recipientName,
+    course: 'Lost & Found reporter',
+    preview: recipientContext || 'Message about a campus item',
+    time: 'Now',
+    unread: false,
+  } : null;
+  const conversationList = itemConversation ? [itemConversation, ...conversations] : conversations;
   const colors = useTheme();
   const styles = useThemedStyles(baseStyles);
-  const [activeId, setActiveId] = useState<string | null>(null);
+  const [activeId, setActiveId] = useState<string | null>(() => itemConversation ? itemConversation.id : null);
   const [search, setSearch] = useState('');
   const [draft, setDraft] = useState('');
-  const [messages, setMessages] = useState<ChatMessage[]>([
+  const [messages, setMessages] = useState<ChatMessage[]>(() => itemConversation ? [] : [
     { id: '1', from: 'them', text: 'Hi Jordan! Are you going to the coding society meetup today?' },
     { id: '2', from: 'me', text: 'Yes, I am. Do you know which room it is in?' },
     { id: '3', from: 'them', text: 'It is in the library project room at 4. Hope to see you there!' },
   ]);
-  const activeConversation = conversations.find((conversation) => conversation.id === activeId);
+  const activeConversation = conversationList.find((conversation) => conversation.id === activeId);
+
+  useEffect(() => {
+    if (recipientName) {
+      setActiveId('item-reporter');
+      setMessages([]);
+    }
+  }, [recipientName]);
 
   const sendMessage = () => {
     const text = draft.trim();
@@ -99,7 +119,7 @@ export default function MessagesScreen() {
               <SymbolView name={{ ios: 'checkmark.seal.fill', android: 'verified', web: 'verified' }} size={17} tintColor={blue} />
               <Text style={styles.studentOnlyText}>Student community chats</Text>
             </View>
-            {conversations
+            {conversationList
               .filter((conversation) => `${conversation.name} ${conversation.course}`.toLowerCase().includes(search.trim().toLowerCase()))
               .map((conversation) => (
                 <Pressable
@@ -132,6 +152,7 @@ export default function MessagesScreen() {
                   </View>
                 </View>
               ))}
+              {messages.length === 0 ? <Text style={styles.chatSafetyNote}>You’re starting a conversation with this item’s reporter.</Text> : null}
               <Text style={styles.chatSafetyNote}>Keep your conversations kind and campus-friendly.</Text>
             </ScrollView>
             <View style={styles.composerBar}>

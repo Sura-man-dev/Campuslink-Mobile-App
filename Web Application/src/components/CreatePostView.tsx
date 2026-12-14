@@ -5,10 +5,9 @@ import {
   HERO_CAMPUS_IMAGE,
   SOCIAL_CAREER_FAIR_IMAGE,
 } from '../data/seedData';
-import { getUniversityDisplayName, t } from '../i18n/translations';
+import { t } from '../i18n/translations';
 import {
   AppLanguage,
-  CampusCommunity,
   SampleVideoPreset,
   SocialTopic,
   UserProfile,
@@ -18,7 +17,6 @@ import { UserAvatar } from './UserAvatar';
 
 interface CreatePostViewProps {
   user: UserProfile;
-  communities: CampusCommunity[];
   language: AppLanguage;
   initialMediaMode?: 'image' | 'video';
   onCancel: () => void;
@@ -27,7 +25,6 @@ interface CreatePostViewProps {
     content: string;
     topic: Exclude<SocialTopic, 'All'>;
     universityId: string;
-    communityName?: string;
     mediaUrl?: string;
     mediaType?: 'image' | 'video';
     videoPreset?: SampleVideoPreset;
@@ -68,7 +65,6 @@ const SAMPLE_VIDEO_CLIPS: Array<{
 
 export const CreatePostView: React.FC<CreatePostViewProps> = ({
   user,
-  communities,
   language,
   initialMediaMode = 'image',
   onCancel,
@@ -78,8 +74,6 @@ export const CreatePostView: React.FC<CreatePostViewProps> = ({
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [topic, setTopic] = useState<Exclude<SocialTopic, 'All'>>('Student Life');
-  const [universityId, setUniversityId] = useState(user.universityId);
-  const [communityName, setCommunityName] = useState('');
   const [mediaUrl, setMediaUrl] = useState<string | undefined>(undefined);
   const [videoPreset, setVideoPreset] = useState<SampleVideoPreset | undefined>(undefined);
   const [videoDurationSec, setVideoDurationSec] = useState<number>(18);
@@ -116,8 +110,7 @@ export const CreatePostView: React.FC<CreatePostViewProps> = ({
       title: title.trim(),
       content: content.trim() || 'Shared a campus media update.',
       topic,
-      universityId,
-      communityName: communityName || undefined,
+      universityId: user.universityId,
       mediaUrl,
       mediaType: hasAttachedMedia ? postMode : undefined,
       videoPreset: postMode === 'video' && !mediaUrl ? videoPreset : undefined,
@@ -148,7 +141,7 @@ export const CreatePostView: React.FC<CreatePostViewProps> = ({
           </div>
         </div>
         <span className="font-mono text-xs text-zinc-500 dark:text-zinc-400 hidden sm:inline">
-          {ETHIOPIAN_UNIVERSITIES.find((u) => u.id === universityId)?.shortName ?? 'AAU'}
+          {ETHIOPIAN_UNIVERSITIES.find((u) => u.id === user.universityId)?.shortName ?? 'AAU'}
         </span>
       </div>
 
@@ -169,7 +162,6 @@ export const CreatePostView: React.FC<CreatePostViewProps> = ({
               <p className="text-[11px] text-zinc-500 dark:text-zinc-400">{user.handle}</p>
             </div>
           </div>
-
           <div className="inline-flex border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden">
             <button
               type="button"
@@ -207,28 +199,7 @@ export const CreatePostView: React.FC<CreatePostViewProps> = ({
         </div>
 
         <div className="p-5 space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label
-                htmlFor="cp-uni"
-                className="block text-[11px] font-bold uppercase tracking-wide text-zinc-600 dark:text-zinc-400 mb-1"
-              >
-                {t(language, 'campusFilterLabel')}
-              </label>
-              <select
-                id="cp-uni"
-                value={universityId}
-                onChange={(e) => setUniversityId(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-medium bg-zinc-50 dark:bg-black text-zinc-950 dark:text-white border border-zinc-200 dark:border-zinc-800 rounded-xl focus:outline-none focus:border-zinc-950 dark:focus:border-white"
-              >
-                {ETHIOPIAN_UNIVERSITIES.map((uni) => (
-                  <option key={uni.id} value={uni.id}>
-                    {uni.shortName} — {getUniversityDisplayName(uni, language)}
-                  </option>
-                ))}
-              </select>
-            </div>
-
+          <div>
             <div>
               <label
                 htmlFor="cp-topic"
@@ -250,27 +221,6 @@ export const CreatePostView: React.FC<CreatePostViewProps> = ({
               </select>
             </div>
 
-            <div>
-              <label
-                htmlFor="cp-comm"
-                className="block text-[11px] font-bold uppercase tracking-wide text-zinc-600 dark:text-zinc-400 mb-1"
-              >
-                {t(language, 'navCommunities')}
-              </label>
-              <select
-                id="cp-comm"
-                value={communityName}
-                onChange={(e) => setCommunityName(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-medium bg-zinc-50 dark:bg-black text-zinc-950 dark:text-white border border-zinc-200 dark:border-zinc-800 rounded-xl focus:outline-none focus:border-zinc-950 dark:focus:border-white"
-              >
-                <option value="">Public Campus Feed</option>
-                {communities.map((c) => (
-                  <option key={c.id} value={c.name}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </div>
           </div>
 
           <div>

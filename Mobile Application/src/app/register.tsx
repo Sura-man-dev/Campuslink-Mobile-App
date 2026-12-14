@@ -4,6 +4,7 @@ import { BrandMark } from '@/components/brand-mark';
 import { useState } from 'react';
 import {
   KeyboardAvoidingView,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -15,6 +16,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/theme';
 import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { ETHIOPIAN_UNIVERSITIES } from '@/data/universities';
+import { setRegisteredProfile } from '@/data/registered-profile';
 
 const navy = '#142D4E';
 const blue = Colors.light.accent;
@@ -23,15 +26,24 @@ const muted = '#66758A';
 
 export default function RegisterScreen() {
   const styles = useThemedStyles(baseStyles);
-  const [name, setName] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [universityId, setUniversityId] = useState('aau');
+  const [department, setDepartment] = useState('');
+  const [universityPickerOpen, setUniversityPickerOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState('');
 
   const handleContinue = () => {
-    if (!name.trim()) {
-      setFormError('Enter your full name to continue.');
+    if (!firstName.trim() || !lastName.trim()) {
+      setFormError('Enter your first and last name to continue.');
+      return;
+    }
+
+    if (!department.trim()) {
+      setFormError('Enter your department or field of study.');
       return;
     }
 
@@ -46,6 +58,12 @@ export default function RegisterScreen() {
     }
 
     setFormError('');
+    setRegisteredProfile({
+      name: `${firstName.trim()} ${lastName.trim()}`,
+      universityId,
+      department: department.trim(),
+      email: email.trim(),
+    });
     router.replace('/home');
   };
 
@@ -62,7 +80,7 @@ export default function RegisterScreen() {
             <Link href="/" asChild>
               <Pressable accessibilityRole="button" style={styles.brandRow}>
                 <BrandMark />
-                <Text style={styles.brandName}>campuslink</Text>
+                <Text style={[styles.brandName, styles.brandAccent]}>ampuslink</Text>
               </Pressable>
             </Link>
 
@@ -75,18 +93,25 @@ export default function RegisterScreen() {
             </View>
 
             <View style={styles.formCard}>
-              <Text style={styles.label}>Full name</Text>
-              <TextInput
-                accessibilityLabel="Full name"
-                autoCapitalize="words"
-                autoComplete="name"
-                onChangeText={setName}
-                placeholder="Your name"
-                placeholderTextColor="#8996A6"
-                returnKeyType="next"
-                style={styles.input}
-                value={name}
-              />
+              <View style={styles.nameRow}>
+                <View style={styles.nameField}>
+                  <Text style={styles.label}>First name</Text>
+                  <TextInput accessibilityLabel="First name" autoCapitalize="words" autoComplete="given-name" onChangeText={setFirstName} placeholder="First name" placeholderTextColor="#8996A6" returnKeyType="next" style={styles.input} value={firstName} />
+                </View>
+                <View style={styles.nameField}>
+                  <Text style={styles.label}>Last name</Text>
+                  <TextInput accessibilityLabel="Last name" autoCapitalize="words" autoComplete="family-name" onChangeText={setLastName} placeholder="Last name" placeholderTextColor="#8996A6" returnKeyType="next" style={styles.input} value={lastName} />
+                </View>
+              </View>
+
+              <Text style={styles.label}>University</Text>
+              <Pressable accessibilityRole="button" accessibilityLabel="Choose university" onPress={() => setUniversityPickerOpen(true)} style={styles.selectInput}>
+                <Text style={styles.selectText}>{ETHIOPIAN_UNIVERSITIES.find((university) => university.id === universityId)?.name}</Text>
+                <Text style={styles.selectArrow}>⌄</Text>
+              </Pressable>
+
+              <Text style={styles.label}>Department</Text>
+              <TextInput accessibilityLabel="Department" autoCapitalize="words" onChangeText={setDepartment} placeholder="e.g. Computer Science" placeholderTextColor="#8996A6" returnKeyType="next" style={styles.input} value={department} />
 
               <Text style={styles.label}>University email</Text>
               <TextInput
@@ -155,6 +180,24 @@ export default function RegisterScreen() {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+      <Modal animationType="slide" transparent visible={universityPickerOpen} onRequestClose={() => setUniversityPickerOpen(false)}>
+        <View style={styles.modalBackdrop}>
+          <View style={styles.universitySheet}>
+            <View style={styles.sheetHeader}>
+              <Text style={styles.sheetTitle}>Choose your university</Text>
+              <Pressable accessibilityRole="button" onPress={() => setUniversityPickerOpen(false)}><Text style={styles.showPassword}>Done</Text></Pressable>
+            </View>
+            <ScrollView showsVerticalScrollIndicator={false}>
+              {ETHIOPIAN_UNIVERSITIES.map((university) => (
+                <Pressable key={university.id} accessibilityRole="button" accessibilityState={{ selected: university.id === universityId }} onPress={() => { setUniversityId(university.id); setUniversityPickerOpen(false); }} style={[styles.universityOption, university.id === universityId && styles.universityOptionSelected]}>
+                  <Text style={[styles.universityOptionText, university.id === universityId && styles.universityOptionTextSelected]}>{university.name}</Text>
+                  {university.id === universityId ? <Text style={styles.showPassword}>✓</Text> : null}
+                </Pressable>
+              ))}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -164,22 +207,28 @@ const baseStyles = StyleSheet.create({
   keyboardView: { flex: 1 },
   scrollContent: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24, paddingVertical: 24 },
   content: { width: '100%', maxWidth: 430 },
-  brandRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 10, marginBottom: 27 },
+  brandRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 2, marginBottom: 27 },
   brandMark: { width: 36, height: 36, borderRadius: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: green, marginRight: 9 },
   brandMarkText: { color: '#FFFFFF', fontSize: 24, lineHeight: 28, fontWeight: '700' },
   brandName: { color: navy, fontSize: 20, fontWeight: '700', letterSpacing: -0.7 },
+  brandAccent: { color: blue },
   heading: { marginBottom: 19 },
   eyebrow: { color: green, fontSize: 10, fontWeight: '700', letterSpacing: 1.3, marginBottom: 8 },
   title: { color: navy, fontSize: 28, lineHeight: 35, fontWeight: '700', letterSpacing: -0.6 },
   subtitle: { color: muted, fontSize: 13, lineHeight: 20, marginTop: 6 },
-  formCard: { width: '100%', padding: 18, backgroundColor: '#FFFFFF', borderRadius: 8, borderWidth: 1, borderColor: '#E5EAF0' },
+  formCard: { width: '100%', padding: 20, backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E5EAF0' },
+  nameRow: { flexDirection: 'row', gap: 10 },
+  nameField: { flex: 1, minWidth: 0 },
   label: { color: navy, fontSize: 12, fontWeight: '700', marginBottom: 7 },
-  input: { minHeight: 48, borderWidth: 1, borderColor: '#DCE3EA', borderRadius: 5, paddingHorizontal: 13, color: navy, backgroundColor: '#FFFFFF', fontSize: 14, marginBottom: 14 },
+  input: { minHeight: 50, borderWidth: 1, borderColor: '#DCE3EA', borderRadius: 11, paddingHorizontal: 13, color: navy, backgroundColor: '#FFFFFF', fontSize: 14, marginBottom: 14 },
+  selectInput: { minHeight: 50, borderWidth: 1, borderColor: '#DCE3EA', borderRadius: 11, paddingHorizontal: 13, color: navy, backgroundColor: '#FFFFFF', marginBottom: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  selectText: { color: navy, fontSize: 14, flex: 1 },
+  selectArrow: { color: muted, fontSize: 18, marginLeft: 8 },
   passwordLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   showPassword: { color: green, fontSize: 12, fontWeight: '700', marginBottom: 7 },
   terms: { color: muted, fontSize: 11, lineHeight: 16, marginTop: -1, marginBottom: 14 },
   errorMessage: { color: '#B42318', fontSize: 12, lineHeight: 17, marginTop: -5, marginBottom: 12 },
-  primaryButton: { minHeight: 50, borderRadius: 5, backgroundColor: blue, alignItems: 'center', justifyContent: 'center', flexDirection: 'row' },
+  primaryButton: { minHeight: 52, borderRadius: 11, backgroundColor: blue, alignItems: 'center', justifyContent: 'center', flexDirection: 'row' },
   primaryButtonText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
   buttonArrow: { color: '#FFFFFF', fontSize: 18, marginLeft: 9, marginTop: -2 },
   pressed: { opacity: 0.84 },
@@ -189,4 +238,12 @@ const baseStyles = StyleSheet.create({
   loginLink: { color: green, fontSize: 12, fontWeight: '700' },
   previewNote: { color: muted, fontSize: 11, lineHeight: 16, textAlign: 'center', marginTop: 16 },
   footer: { color: '#8995A4', textAlign: 'center', fontSize: 10, marginTop: 22 },
+  modalBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(11, 24, 40, 0.42)' },
+  universitySheet: { maxHeight: '78%', backgroundColor: '#FFFFFF', borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 28 },
+  sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 14 },
+  sheetTitle: { color: navy, fontSize: 18, fontWeight: '700' },
+  universityOption: { minHeight: 50, borderTopWidth: 1, borderTopColor: '#EDF0F3', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  universityOptionSelected: { backgroundColor: '#F3F7FC' },
+  universityOptionText: { color: navy, fontSize: 14 },
+  universityOptionTextSelected: { color: blue, fontWeight: '700' },
 });

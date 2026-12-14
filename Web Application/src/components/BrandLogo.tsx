@@ -1,11 +1,12 @@
 import React from 'react';
+import logoSrc from '../assets/images/Futuristic C Education Emblem.png';
 
 interface BrandLogoProps {
   className?: string;
   size?: 'sm' | 'md' | 'lg' | 'header';
 }
 
-const LOGO_SRC = '/src/assets/images/Glossy%20Double-C%20Graduation%20Emblem.png';
+const LOGO_SRC = logoSrc;
 
 export const BrandLogo: React.FC<BrandLogoProps> = ({ className = '', size = 'md' }) => {
   const textSize =
@@ -28,14 +29,12 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ className = '', size = 'md
 
   return (
     <span
-      className={`inline-flex items-center gap-2.5 font-display font-bold tracking-tight text-zinc-950 dark:text-white whitespace-nowrap shrink-0 ${textSize} ${className}`}
+      className={`inline-flex items-center gap-1 font-display font-bold tracking-tight text-zinc-950 dark:text-white whitespace-nowrap shrink-0 ${textSize} ${className}`}
     >
       <span className={`${iconSize} shrink-0 rounded-xl overflow-hidden shadow-sm ring-1 ring-black/5 dark:ring-white/10 bg-white/5`}>
         <img src={LOGO_SRC} alt="CampusLink logo" className="w-full h-full object-contain" />
       </span>
-      <span>
-        Campus<span className="text-blue-600 dark:text-blue-400">Link</span>
-      </span>
+      <span className="text-blue-600 dark:text-blue-400">ampuslink</span>
     </span>
   );
 };

@@ -11,7 +11,7 @@ export function BrandMark({ size = 36 }: BrandMarkProps) {
       accessibilityLabel="CampusLink logo"
       style={[styles.mark, { width: size, height: size, borderRadius: Math.round(size * 0.22) }]}>
       <Image
-        source={require('@/assets/images/Glossy Double-C Graduation Emblem.png')}
+        source={require('@/assets/images/Futuristic C Education Emblem.png')}
         style={{ width: size, height: size }}
         resizeMode="contain"
       />

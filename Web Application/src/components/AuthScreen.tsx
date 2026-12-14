@@ -35,12 +35,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 }) => {
   const [tab, setTab] = useState<AuthTab>(initialTab);
   const [role, setRole] = useState<AccountRole>('student');
-  const [fullName, setFullName] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [universityId, setUniversityId] = useState('aau');
-  const [studentOrLicenseId, setStudentOrLicenseId] = useState('');
   const [departmentOrCategory, setDepartmentOrCategory] = useState('');
   const [avatarUrl, setAvatarUrl] = useState<string>(AVATAR_SELAMAWIT);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -56,7 +56,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const validation = validateAuthForm({ tab, role, fullName, email, password, universityId, studentOrLicenseId });
+    const validation = validateAuthForm({ tab, role, firstName, lastName, email, password, universityId, departmentOrCategory });
     if (!validation.valid) {
       setErrors(validation.errors as Record<string, string>);
       return;
@@ -75,7 +75,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         role,
         universityId: uni.id,
         departmentOrCategory: role === 'vendor' ? 'Campus Business Partner' : `${uni.shortName} Student`,
-        studentOrLicenseId: role === 'vendor' ? 'ET-VERIFIED' : `${uni.shortName}/ID/2026`,
+        studentOrLicenseId: '',
         verified: true,
         avatarInitials: normalizedName.slice(0, 2).toUpperCase(),
         avatarUrl,
@@ -84,7 +84,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       return;
     }
 
-    const initials = fullName.trim().split(/\s+/).map((p) => p[0]).join('').slice(0, 2).toUpperCase();
+    const fullName = `${firstName.trim()} ${lastName.trim()}`;
+    const initials = fullName.split(/\s+/).map((p) => p[0]).join('').slice(0, 2).toUpperCase();
     onAuthenticated({
       id: `user-${Date.now()}`,
       name: fullName.trim(),
@@ -93,7 +94,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       role,
       universityId: uni.id,
       departmentOrCategory: departmentOrCategory.trim() || (role === 'vendor' ? 'Verified Campus Shop' : 'Undergraduate Studies'),
-      studentOrLicenseId: studentOrLicenseId.trim().toUpperCase(),
+      studentOrLicenseId: '',
       verified: true,
       avatarInitials: initials || 'CL',
       avatarUrl,
@@ -248,13 +249,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               </div>
             </div>
 
-            {/* Register-only: avatar + name + dept */}
+            {/* Register-only: profile photo and academic details */}
             {tab === 'register' && (
               <>
                 {/* Avatar upload */}
                 <div className="flex items-center gap-4 p-4 bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 rounded-xl">
                   <div className="relative shrink-0">
-                    <UserAvatar src={avatarUrl} name={fullName || 'You'} size="lg" />
+                    <UserAvatar src={avatarUrl} name={`${firstName} ${lastName}`.trim() || 'You'} size="lg" />
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
@@ -272,39 +273,47 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="auth-fullname" className="block text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                      {role === 'vendor' ? 'Shop / Company Name' : 'Full Name'}
+                    <label htmlFor="auth-firstname" className="block text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                      First name
                     </label>
                     <input
-                      id="auth-fullname"
+                      id="auth-firstname"
                       type="text"
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      placeholder={role === 'vendor' ? 'e.g. Nile Print Studio' : 'e.g. Kidist Mekonnen'}
-                      className={inputCls(errors.fullName)}
+                      autoComplete="given-name"
+                      value={firstName}
+                      onChange={(e) => setFirstName(e.target.value)}
+                      placeholder="e.g. Kidist"
+                      className={inputCls(errors.firstName)}
                     />
-                    {errors.fullName && <p className="text-xs text-red-500 mt-1.5">{errors.fullName}</p>}
+                    {errors.firstName && <p className="text-xs text-red-500 mt-1.5">{errors.firstName}</p>}
                   </div>
                   <div>
-                    <label htmlFor="auth-dept" className="block text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                      {role === 'vendor' ? 'Business Category' : 'Department & Year'}
+                    <label htmlFor="auth-lastname" className="block text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                      Last name
                     </label>
                     <input
-                      id="auth-dept"
+                      id="auth-lastname"
                       type="text"
-                      value={departmentOrCategory}
-                      onChange={(e) => setDepartmentOrCategory(e.target.value)}
-                      placeholder={role === 'vendor' ? 'e.g. Campus Tech' : 'e.g. CS · 3rd Year'}
-                      className={inputCls()}
+                      autoComplete="family-name"
+                      value={lastName}
+                      onChange={(e) => setLastName(e.target.value)}
+                      placeholder="e.g. Mekonnen"
+                      className={inputCls(errors.lastName)}
                     />
+                    {errors.lastName && <p className="text-xs text-red-500 mt-1.5">{errors.lastName}</p>}
                   </div>
+                </div>
+
+                <div>
+                  <label htmlFor="auth-dept" className="block text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">Department</label>
+                  <input id="auth-dept" type="text" value={departmentOrCategory} onChange={(e) => setDepartmentOrCategory(e.target.value)} placeholder="e.g. Software Engineering" className={inputCls(errors.departmentOrCategory)} />
+                  {errors.departmentOrCategory && <p className="text-xs text-red-500 mt-1.5">{errors.departmentOrCategory}</p>}
                 </div>
               </>
             )}
 
-            {/* University + Student ID row */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className={tab === 'login' ? 'sm:col-span-2' : ''}>
+            {/* University */}
+            <div>
                 <label htmlFor="auth-university" className="block text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                   Your University
                 </label>
@@ -321,23 +330,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   ))}
                 </select>
                 {errors.universityId && <p className="text-xs text-red-500 mt-1.5">{errors.universityId}</p>}
-              </div>
-              {tab === 'register' && (
-                <div>
-                  <label htmlFor="auth-id" className="block text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                    {role === 'vendor' ? 'Trade License ID' : 'Student ID'}
-                  </label>
-                  <input
-                    id="auth-id"
-                    type="text"
-                    value={studentOrLicenseId}
-                    onChange={(e) => setStudentOrLicenseId(e.target.value)}
-                    placeholder={role === 'vendor' ? 'ET-BL-AA-0492' : 'AAU/ETS/1428/14'}
-                    className={inputCls(errors.studentOrLicenseId)}
-                  />
-                  {errors.studentOrLicenseId && <p className="text-xs text-red-500 mt-1.5">{errors.studentOrLicenseId}</p>}
-                </div>
-              )}
             </div>
 
             {/* Email */}

@@ -187,7 +187,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
     <>
       {/* Desktop sidebar */}
       <aside
-        className={`hidden lg:block shrink-0 sticky top-14 h-[calc(100vh-3.5rem)] overflow-y-auto transition-all duration-200 ${
+        className={`hidden lg:block shrink-0 sticky top-0 h-full overflow-y-auto transition-all duration-200 ${
           collapsed ? 'w-[64px]' : 'w-56'
         }`}
       >
